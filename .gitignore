@@ -1,3 +1,8 @@
 Doc/
 .settings/
 Debug_FLASH/
+.clang-format
+.clangd
+LIN_bootloader.code-workspace
+.eide/
+.vscode/
