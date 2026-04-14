@@ -10,6 +10,8 @@ extern "C" {
 #endif
 
 //******************************** Includes *********************************//
+//#include "includes.h" // todo:ÍêÉÆpublicÎÄ¼þ¼Ð
+
 #ifdef EN_DEBUG_IO
 #include "debug_IO.h"
 #endif /*#ifdef EN_DEBUG_IO*/
