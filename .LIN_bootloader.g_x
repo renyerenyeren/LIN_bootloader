@@ -56,26 +56,26 @@
       <File Name="SDK/rtos/osif/osif.h" FileDate="2026-04-14, 17:03:35" FileAge="1776157415992" FileType="1048576" CompNumb="6" />
       <File Name="SDK/platform/devices/common/s32_core_cm4.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850457" FileType="1048576" CompNumb="1" />
       <File Name="SDK/platform/devices/S32K144/include/S32K144.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850500" FileType="1048576" CompNumb="1" />
-      <File Name="Generated_Code/pin_mux.h" FileDate="2026-04-14, 16:43:59" FileAge="1776156239255" FileType="45637" CompNumb="2" />
+      <File Name="Generated_Code/pin_mux.h" FileDate="2026-04-15, 23:05:26" FileAge="1776265526768" FileType="45637" CompNumb="2" />
       <File Name="SDK/platform/drivers/inc/clock_manager.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850425" FileType="1048576" CompNumb="3" />
-      <File Name="Generated_Code/pin_mux.c" FileDate="2026-04-14, 16:43:59" FileAge="1776156239262" FileType="45637" CompNumb="2" />
+      <File Name="Generated_Code/pin_mux.c" FileDate="2026-04-15, 23:05:26" FileAge="1776265526774" FileType="45637" CompNumb="2" />
       <File Name="SDK/platform/devices/S32K144/include/S32K144_features.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850494" FileType="1048576" CompNumb="1" />
       <File Name="SDK/platform/drivers/src/edma/edma_irq.h" FileDate="2026-04-14, 17:03:36" FileAge="1776157416092" FileType="1048576" CompNumb="8" />
-      <File Name="Sources/main.c" FileDate="2026-04-14, 15:46:53" FileAge="1776152813697" FileType="128" />
       <File Name="SDK/platform/drivers/inc/edma_driver.h" FileDate="2026-04-14, 17:03:36" FileAge="1776157416105" FileType="1048576" CompNumb="8" />
+      <File Name="Sources/main.c" FileDate="2026-04-14, 15:46:53" FileAge="1776152813697" FileType="128" />
       <File Name="SDK/platform/drivers/src/pins/pins_driver.c" FileDate="2026-04-14, 15:47:30" FileAge="1776152850327" FileType="1048576" CompNumb="2" />
-      <File Name="SDK/platform/drivers/src/edma/edma_irq.c" FileDate="2026-04-14, 17:03:36" FileAge="1776157416068" FileType="1048576" CompNumb="8" />
       <File Name="SDK/platform/devices/device_registers.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850443" FileType="1048576" CompNumb="1" />
+      <File Name="SDK/platform/drivers/src/edma/edma_irq.c" FileDate="2026-04-14, 17:03:36" FileAge="1776157416068" FileType="1048576" CompNumb="8" />
       <File Name="Generated_Code/dmaController1.h" FileDate="2026-04-14, 17:03:36" FileAge="1776157416218" FileType="45637" CompNumb="8" />
       <File Name="SDK/platform/drivers/src/clock/S32K1xx/pcc_hw_access.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850393" FileType="1048576" CompNumb="3" />
       <File Name="SDK/platform/drivers/src/lpuart/lpuart_hw_access.h" FileDate="2026-04-14, 17:03:36" FileAge="1776157416138" FileType="1048576" CompNumb="10" />
       <File Name="Generated_Code/dmaController1.c" FileDate="2026-04-14, 17:03:36" FileAge="1776157416213" FileType="45637" CompNumb="8" />
-      <File Name="SDK/platform/drivers/src/lpuart/lpuart_hw_access.c" FileDate="2026-04-14, 17:03:36" FileAge="1776157416126" FileType="1048576" CompNumb="10" />
       <File Name="SDK/platform/devices/status.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850439" FileType="1048576" CompNumb="1" />
-      <File Name="SDK/platform/drivers/inc/lpuart_driver.h" FileDate="2026-04-14, 17:03:36" FileAge="1776157416177" FileType="1048576" CompNumb="10" />
+      <File Name="SDK/platform/drivers/src/lpuart/lpuart_hw_access.c" FileDate="2026-04-14, 17:03:36" FileAge="1776157416126" FileType="1048576" CompNumb="10" />
       <File Name="SDK/platform/drivers/src/clock/S32K1xx/smc_hw_access.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850413" FileType="1048576" CompNumb="3" />
+      <File Name="SDK/platform/drivers/inc/lpuart_driver.h" FileDate="2026-04-14, 17:03:36" FileAge="1776157416177" FileType="1048576" CompNumb="10" />
       <File Name="SDK/platform/drivers/src/clock/S32K1xx/clock_S32K1xx.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850389" FileType="1048576" CompNumb="3" />
     </GeneratedByPE>
   </GeneratedFilesList>
-  <CodeGenReference>7</CodeGenReference>
+  <CodeGenReference>9</CodeGenReference>
 </CodeGenerationInfo>
