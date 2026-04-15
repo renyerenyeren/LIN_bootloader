@@ -10,7 +10,7 @@ extern "C" {
 #endif
 
 //******************************** Includes *********************************//
-//#include "includes.h" // todo:完善public文件夹
+#include "includes.h"
 
 #ifdef EN_DEBUG_IO
 #include "debug_IO.h"
@@ -50,11 +50,11 @@ extern "C" {
 #define DEBUG_LOG_BUF_SIZE       (200u)                              /* 调试日志缓冲区大小 */
 extern void Bootloader_DebugPrintInit(void);
 extern void Bootloader_DebugPrint(const char *fmt, ...);
-#define InitDebugPrint()          Bootloader_DebugPrintInit()        /* 初始化调试打印 */
-#define DebugPrintf(fmt, args...) Bootloader_DebugPrint(fmt, ##args) /* 格式化打印（类printf） */
+#define InitDebugPrint()           Bootloader_DebugPrintInit()        /* 初始化调试打印 */
+#define Debug_Printf(fmt, args...) Bootloader_DebugPrint(fmt, ##args) /* 格式化打印（类printf） */
 #else
 #define InitDebugPrint()
-#define DebugPrintf(fmt, args...)
+#define Debug_Printf(fmt, args...)
 #endif
 //******************************** Defines **********************************//
 //---------------------------------------------------------------------------//
