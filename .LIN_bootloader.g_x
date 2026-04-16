@@ -62,7 +62,7 @@
       <File Name="SDK/platform/devices/S32K144/include/S32K144_features.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850494" FileType="1048576" CompNumb="1" />
       <File Name="SDK/platform/drivers/src/edma/edma_irq.h" FileDate="2026-04-14, 17:03:36" FileAge="1776157416092" FileType="1048576" CompNumb="8" />
       <File Name="SDK/platform/drivers/inc/edma_driver.h" FileDate="2026-04-14, 17:03:36" FileAge="1776157416105" FileType="1048576" CompNumb="8" />
-      <File Name="Sources/main.c" FileDate="2026-04-14, 15:46:53" FileAge="1776152813697" FileType="128" />
+      <File Name="Sources/main.c" FileDate="2026-04-16, 16:18:01" FileAge="1776327481690" FileType="128" />
       <File Name="SDK/platform/drivers/src/pins/pins_driver.c" FileDate="2026-04-14, 15:47:30" FileAge="1776152850327" FileType="1048576" CompNumb="2" />
       <File Name="SDK/platform/devices/device_registers.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850443" FileType="1048576" CompNumb="1" />
       <File Name="SDK/platform/drivers/src/edma/edma_irq.c" FileDate="2026-04-14, 17:03:36" FileAge="1776157416068" FileType="1048576" CompNumb="8" />
@@ -77,5 +77,5 @@
       <File Name="SDK/platform/drivers/src/clock/S32K1xx/clock_S32K1xx.h" FileDate="2026-04-14, 15:47:30" FileAge="1776152850389" FileType="1048576" CompNumb="3" />
     </GeneratedByPE>
   </GeneratedFilesList>
-  <CodeGenReference>9</CodeGenReference>
+  <CodeGenReference>11</CodeGenReference>
 </CodeGenerationInfo>

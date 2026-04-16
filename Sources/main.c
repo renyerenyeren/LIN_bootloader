@@ -26,9 +26,20 @@
 /* Including necessary module. Cpu.h contains other modules needed for compiling.*/
 #include "Cpu.h"
 
+#include "bootloader_debug.h"
+
   volatile int exit_code = 0;
 
 /* User includes (#include below this line is not maintained by Processor Expert) */
+ void BSP_init()
+ {
+	// 1. 初始化时钟
+	CLOCK_SYS_Init(g_clockManConfigsArr, CLOCK_MANAGER_CONFIG_CNT, g_clockManCallbacksArr, CLOCK_MANAGER_CALLBACK_CNT);
+	CLOCK_SYS_UpdateConfiguration(0U, CLOCK_MANAGER_POLICY_AGREEMENT);
+
+	// 2. 初始化所有引脚
+	PINS_DRV_Init(NUM_OF_CONFIGURED_PINS, g_pin_mux_InitConfigArr);
+ }
 
 /*! 
   \brief The main function for the project.
@@ -46,8 +57,16 @@ int main(void)
   #endif
   /*** End of Processor Expert internal initialization.                    ***/
 
+    BSP_init();
+    BOOTLOADER_DEBUG_Init();
+
   /* Write your code here */
   /* For example: for(;;) { } */
+    for(;;)
+    {
+    	Debug_Printf("debug test\n");
+
+    }
 
   /*** Don't write any code pass this line, or it will be deleted during code generation. ***/
   /*** RTOS startup code. Macro PEX_RTOS_START is defined by the RTOS component. DON'T MODIFY THIS CODE!!! ***/
