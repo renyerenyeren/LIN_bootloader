@@ -9,6 +9,7 @@
 
 #ifdef EN_DEBUG_TIMER
 /*here include platform headers for driver*/
+#include "DWT_delay.h"
 #endif
 //******************************** Includes *********************************//
 //---------------------------------------------------------------------------//
@@ -34,7 +35,7 @@
  */
 void DEBUG_TIMER_Init(void)
 {
-
+	DWT_Delay_Init();
 }
 
 /*!
@@ -44,10 +45,12 @@ void DEBUG_TIMER_Init(void)
  */
 uint32 DEBUG_TIMER_GetTimerValue(void)
 {
-    // 定义定时器值变量，默认初始化为0
-	uint32 timerValue = 0u;
-
-    // 返回定时器计数值
+//    // 定义定时器值变量，默认初始化为0
+//	uint32 timerValue = 0u;
+//
+//    // 返回定时器计数值
+//	return timerValue;
+	uint32_t timerValue = DWT->CYCCNT;
 	return timerValue;
 }
 

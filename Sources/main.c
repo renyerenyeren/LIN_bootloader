@@ -39,6 +39,8 @@
 
 	// 2. 初始化所有引脚
 	PINS_DRV_Init(NUM_OF_CONFIGURED_PINS, g_pin_mux_InitConfigArr);
+
+	// 3.
  }
 
 /*! 
@@ -64,7 +66,20 @@ int main(void)
   /* For example: for(;;) { } */
     for(;;)
     {
+    	uint32_t timerTemp[5] = {0};
+    	for(uint8_t i = 0; i < sizeof(timerTemp) / sizeof(timerTemp[0]); i++)
+    	{
+    		timerTemp[i] = GetDegbuTimerValue();
+    		DWT_Delay_ms(100);
+    		ToggleDebugIO();
+    	}
+
     	Debug_Printf("debug test\n");
+
+    	for(uint8_t i = 0; i < sizeof(timerTemp) / sizeof(timerTemp[0]); i++)
+		{
+    		Debug_Printf("%d\n", timerTemp[i]);
+		}
 
     }
 
