@@ -10,50 +10,50 @@
 //---------------------------------------------------------------------------//
 //******************************** Defines **********************************//
 #ifndef NULL
-    /** ¿ÕÖ¸Õë³£Á¿ */
+    /** ç©ºæŒ‡é’ˆå¸¸é‡ */
     #define NULL ((void *)0)
 #endif
 
 #ifndef NULL_PTR
-    /** ¿ÕÖ¸Õë³£Á¿£¨±ğÃû£© */
+    /** ç©ºæŒ‡é’ˆå¸¸é‡ï¼ˆåˆ«åï¼‰ */
     #define NULL_PTR ((void *)0)
 #endif
 
 #ifndef FALSE
-    /** ²¼¶û¼ÙÖµ */
+    /** å¸ƒå°”å‡å€¼ */
     #define FALSE 0U
 #endif
 
 #ifndef TRUE
-    /** ²¼¶ûÕæÖµ */
+    /** å¸ƒå°”çœŸå€¼ */
     #define TRUE 1U
 #endif
 
 #ifndef LITTLE
-    /** Ğ¡¶Ë±êÊ¶ */
+    /** å°ç«¯æ ‡è¯† */
     #define LITTLE 1
 #endif
 
 #ifndef BIG
-    /** ´ó¶Ë±êÊ¶ */
+    /** å¤§ç«¯æ ‡è¯† */
     #define BIG 2
 #endif
 
 #ifndef MACHINE_ENDIAN
-    /** Ä¿±ê»ú×Ö½ÚĞò£¨Ä¬ÈÏÎªĞ¡¶Ë£© */
+    /** ç›®æ ‡æœºå­—èŠ‚åºï¼ˆé»˜è®¤ä¸ºå°ç«¯ï¼‰ */
     #define MACHINE_ENDIAN LITTLE
 #endif
 
-#if (LITTLE == MACHINE_ENDIAN)   /* Ğ¡¶ËÖ÷»ú£ºĞèÒª×ª»» */
+#if (LITTLE == MACHINE_ENDIAN)   /* å°ç«¯ä¸»æœºï¼šéœ€è¦è½¬æ¢ */
 
 #ifndef ntohs
-    /** 16Î»ÍøÂçĞò×ªÖ÷»úĞò£¨Ğ¡¶ËÏÂÖ´ĞĞ×Ö½Ú½»»»£© */
+    /** 16ä½ç½‘ç»œåºè½¬ä¸»æœºåºï¼ˆå°ç«¯ä¸‹æ‰§è¡Œå­—èŠ‚äº¤æ¢ï¼‰ */
     #define ntohs(a) (((((uint16_t)(a)) >> 8) & 0x00ffU) | \
                       (((uint16_t)(((uint16_t)(a)) << 8)) & 0xff00U))
 #endif
 
 #ifndef ntohl
-    /** 32Î»ÍøÂçĞò×ªÖ÷»úĞò */
+    /** 32ä½ç½‘ç»œåºè½¬ä¸»æœºåº */
     #define ntohl(a) (((((uint32_t)(a)) >> 24) & 0x000000ffU) | \
                       ((((uint32_t)(a)) >> 8 ) & 0x0000ff00U) | \
                       ((uint32_t)(((uint32_t)(a)) << 8 ) & 0x00ff0000U) | \
@@ -61,7 +61,7 @@
 #endif
 
 #ifndef ntohll
-    /** 64Î»ÍøÂçĞò×ªÖ÷»úĞò */
+    /** 64ä½ç½‘ç»œåºè½¬ä¸»æœºåº */
     #define ntohll(a) (((((uint64_t)(a)) & 0xFF00000000000000ULL) >> 56U) | \
                        ((((uint64_t)(a)) & 0x00FF000000000000ULL) >> 40U) | \
                        ((((uint64_t)(a)) & 0x0000FF0000000000ULL) >> 24U) | \
@@ -73,21 +73,21 @@
 #endif
 
 #ifndef htons
-    /** 16Î»Ö÷»úĞò×ªÍøÂçĞò£¨Ğ¡¶ËÏÂÍ¬ ntohs£© */
+    /** 16ä½ä¸»æœºåºè½¬ç½‘ç»œåºï¼ˆå°ç«¯ä¸‹åŒ ntohsï¼‰ */
     #define htons(a) ntohs(a)
 #endif
 
 #ifndef htonl
-    /** 32Î»Ö÷»úĞò×ªÍøÂçĞò */
+    /** 32ä½ä¸»æœºåºè½¬ç½‘ç»œåº */
     #define htonl(a) ntohl(a)
 #endif
 
 #ifndef htonll
-    /** 64Î»Ö÷»úĞò×ªÍøÂçĞò */
+    /** 64ä½ä¸»æœºåºè½¬ç½‘ç»œåº */
     #define htonll(a) ntohll(a)
 #endif
 
-#elif (BIG == MACHINE_ENDIAN)    /* ´ó¶ËÖ÷»ú£ºÎŞĞè×ª»» */
+#elif (BIG == MACHINE_ENDIAN)    /* å¤§ç«¯ä¸»æœºï¼šæ— éœ€è½¬æ¢ */
 
 #ifndef ntohs
     #define ntohs(a) (a)
@@ -106,20 +106,20 @@
 #endif
 
 #else
-    #error "Çë¶¨Òå MACHINE_ENDIAN£ºBIG »ò LITTLE"
+    #error "è¯·å®šä¹‰ MACHINE_ENDIANï¼šBIG æˆ– LITTLE"
 #endif
 //******************************** Defines **********************************//
 //---------------------------------------------------------------------------//
 //******************************** Typedefs *********************************//
-/* ÓĞ·ûºÅÕûÊıÀàĞÍ */
+/* æœ‰ç¬¦å·æ•´æ•°ç±»å‹ */
 typedef signed char        sint8_t;
 typedef signed short       sint16_t;
 typedef signed int         sint32_t;
 
-/** ²¼¶ûÀàĞÍ£¨ÎŞ·ûºÅ×Ö·û£© */
+/** å¸ƒå°”ç±»å‹ï¼ˆæ— ç¬¦å·å­—ç¬¦ï¼‰ */
 typedef unsigned char      boolean;
 
-/** 64Î»ÎŞ·ûºÅÕûÊı£¨ÓÃÓÚÊ±¼ä´Á£© */
+/** 64ä½æ— ç¬¦å·æ•´æ•°ï¼ˆç”¨äºæ—¶é—´æˆ³ï¼‰ */
 typedef unsigned long long uint64;
 typedef signed long long   sint64_t;
 
@@ -136,7 +136,7 @@ typedef signed long long   sint64_t;
     typedef volatile int            vint32_t;
 #endif
 
-/* ¾ÉÀàĞÍ¶¨Òå£¨¼æÈİ FECLLD£© */
+/* æ—§ç±»å‹å®šä¹‰ï¼ˆå…¼å®¹ FECLLDï¼‰ */
 typedef uint32_t uint32;
 typedef uint16_t uint16;
 typedef uint8_t  uint8;
@@ -156,7 +156,7 @@ typedef sint32_t sint32;
     typedef unsigned long long uint64_t;
 #endif
 
-/* Í¨ÓÃ±ğÃû */
+/* é€šç”¨åˆ«å */
 typedef int          int_t;
 typedef char         char_t;
 typedef unsigned int uint_t;
@@ -173,7 +173,7 @@ typedef unsigned int uaddr_t;
 //**************************** extern  Variables ****************************//
 //**************************** extern  Variables ****************************//
 //---------------------------------------------------------------------------//
-//******************************** º¯ÊıÉùÃ÷ ***********************************//
-//******************************** º¯ÊıÉùÃ÷ ***********************************//
+//******************************** å‡½æ•°å£°æ˜ ***********************************//
+//******************************** å‡½æ•°å£°æ˜ ***********************************//
 
 #endif /* COMMON_TYPES_H */

@@ -9,8 +9,8 @@
 //******************************** Includes *********************************//
 //---------------------------------------------------------------------------//
 //******************************** Defines **********************************//
-/************ ºËÐÄÅäÖÃ ************/
-/* ºËÐÄÊýÁ¿£¬±ØÐë >= 1 */
+/************ æ ¸å¿ƒé…ç½® ************/
+/* æ ¸å¿ƒæ•°é‡ï¼Œå¿…é¡» >= 1 */
 #define CORE_NO (1u)
 #if (defined CORE_NO) && (CORE_NO < 1)
 #undef CORE_NO
@@ -20,29 +20,29 @@
 #endif
 
 
-/******* ¶ÏÑÔÓëµ÷ÊÔ IO/¶¨Ê±Æ÷ *******/
-/* ÆôÓÃµ÷ÊÔ IO */
+/******* æ–­è¨€ä¸Žè°ƒè¯• IO/å®šæ—¶å™¨ *******/
+/* å¯ç”¨è°ƒè¯• IO */
 #define EN_DEBUG_IO
 
-/* ÆôÓÃµ÷ÊÔ¶¨Ê±Æ÷ */
+/* å¯ç”¨è°ƒè¯•å®šæ—¶å™¨ */
 #define EN_DEBUG_TIMER
 
-/* ÆôÓÃ¶ÏÑÔ */
+/* å¯ç”¨æ–­è¨€ */
 #define EN_ASSERT
 
-/* µ÷ÊÔÄ£¿é¿ª¹Ø */
-#define EN_DEBUG_FLS_MODULE   /* Flash Ä£¿éµ÷ÊÔ */
-//#define EN_UDS_DEBUG          /* UDS µ÷ÊÔ */
-//#define EN_TP_DEBUG           /* ´«ÊäÐ­Òéµ÷ÊÔ */
-//#define EN_APP_DEBUG          /* Ó¦ÓÃ²ãµ÷ÊÔ */
+/* è°ƒè¯•æ¨¡å—å¼€å…³ */
+#define EN_DEBUG_FLS_MODULE   /* Flash æ¨¡å—è°ƒè¯• */
+//#define EN_UDS_DEBUG          /* UDS è°ƒè¯• */
+//#define EN_TP_DEBUG           /* ä¼ è¾“åè®®è°ƒè¯• */
+//#define EN_APP_DEBUG          /* åº”ç”¨å±‚è°ƒè¯• */
 
-/* ÊÇ·ñÊ¹ÓÃ CRC */
+/* æ˜¯å¦ä½¿ç”¨ CRC */
 //#define DebugBootloader_NOTCRC
 
-/* ÆôÓÃ FIFO µ÷ÊÔ */
+/* å¯ç”¨ FIFO è°ƒè¯• */
 //#define EN_DEBUG_FIFO
 
-/* ¿ªÆôÊä³ödebug */
+/* å¼€å¯è¾“å‡ºdebug */
 #if (defined EN_DEBUG_FLS_MODULE) || (defined EN_UDS_DEBUG) || (defined EN_TP_DEBUG) || (defined EN_APP_DEBUG) || (defined EN_DEBUG_FIFO)
 #ifndef EN_DEBUG_PRINT
 #define EN_DEBUG_PRINT
@@ -52,103 +52,103 @@
 #endif
 
 
-/******** UDS Ëã·¨·ÃÎÊÅäÖÃ ********/
-/* ÆôÓÃÈí¼þËã·¨·ÃÎÊ */
+/******** UDS ç®—æ³•è®¿é—®é…ç½® ********/
+/* å¯ç”¨è½¯ä»¶ç®—æ³•è®¿é—® */
 #define EN_ALG_SW
 
-/* ÆôÓÃÓ²¼þËã·¨·ÃÎÊ */
+/* å¯ç”¨ç¡¬ä»¶ç®—æ³•è®¿é—® */
 #define EN_ALG_HW
 
-/* AES ÖÖ×Ó³¤¶È£¨×Ö½Ú£©*/
+/* AES ç§å­é•¿åº¦ï¼ˆå­—èŠ‚ï¼‰*/
 #define AES_SEED_LEN (16u)
 
 
-/******** ´«ÊäÐ­Òé£¨TP£©ÅäÖÃ ********/
-/* Ö»ÄÜÆôÓÃÒ»ÖÖ TP£¬·ñÔò±àÒë±¨´í */
+/******** ä¼ è¾“åè®®ï¼ˆTPï¼‰é…ç½® ********/
+/* åªèƒ½å¯ç”¨ä¸€ç§ TPï¼Œå¦åˆ™ç¼–è¯‘æŠ¥é”™ */
 //#define EN_CAN_TP
 #define EN_LIN_TP
 //#define EN_ETHERNET_TP
 //#define EN_OTHERS_TP
 
 #ifdef EN_CAN_TP
-#define RX_FUN_ID (0x7FFu)   /* CAN TP ½ÓÊÕ¹¦ÄÜ ID */
-#define RX_PHY_ID (0x784u)   /* CAN TP ½ÓÊÕÎïÀí ID */
-#define TX_ID      (0x7F0u)   /* CAN TP ·¢ËÍ ID */
-#define RX_ID_MASK (0x700u)   /* CAN TP ½ÓÊÕÑÚÂë */
-//#define EN_TX_CAN_FD          /* ÆôÓÃ CAN FD ·¢ËÍ£¨µ¥Ö¡¿É³¬¹ý 8 ×Ö½Ú£©*/
+#define RX_FUN_ID (0x7FFu)   /* CAN TP æŽ¥æ”¶åŠŸèƒ½ ID */
+#define RX_PHY_ID (0x784u)   /* CAN TP æŽ¥æ”¶ç‰©ç† ID */
+#define TX_ID      (0x7F0u)   /* CAN TP å‘é€ ID */
+#define RX_ID_MASK (0x700u)   /* CAN TP æŽ¥æ”¶æŽ©ç  */
+//#define EN_TX_CAN_FD          /* å¯ç”¨ CAN FD å‘é€ï¼ˆå•å¸§å¯è¶…è¿‡ 8 å­—èŠ‚ï¼‰*/
 #endif
 
 #ifdef EN_LIN_TP
-#define RX_BOARD_ID (0x7Fu)   /* LIN TP ½ÓÊÕ°å¼¶ ID£¨ÏìÓ¦ÎÞ¹Ø£©*/
-#define RX_FUN_ID   (0x7Eu)   /* LIN TP ½ÓÊÕ¹¦ÄÜ ID£¨½öÖ§³Öµ¥Ö¡£¬ÎÞÐèÏìÓ¦£©*/
-#define RX_PHY_ID   (0x55u)   /* LIN TP ½ÓÊÕÎïÀí ID */
-#define TX_ID       (0x35u)   /* LIN TP ·¢ËÍ ID£¨Ö÷½Úµã NAD£©*/
+#define RX_BOARD_ID (0x7Fu)   /* LIN TP æŽ¥æ”¶æ¿çº§ IDï¼ˆå“åº”æ— å…³ï¼‰*/
+#define RX_FUN_ID   (0x7Eu)   /* LIN TP æŽ¥æ”¶åŠŸèƒ½ IDï¼ˆä»…æ”¯æŒå•å¸§ï¼Œæ— éœ€å“åº”ï¼‰*/
+#define RX_PHY_ID   (0x55u)   /* LIN TP æŽ¥æ”¶ç‰©ç† ID */
+#define TX_ID       (0x35u)   /* LIN TP å‘é€ IDï¼ˆä¸»èŠ‚ç‚¹ NADï¼‰*/
 #endif
 
 
-/*********** CRC ÅäÖÃ ***********/
-//#define EN_CRC_HARDWARE    /* Ó²¼þ CRC */
-#define EN_CRC_SOFTWARE      /* Èí¼þ CRC */
+/*********** CRC é…ç½® ***********/
+//#define EN_CRC_HARDWARE    /* ç¡¬ä»¶ CRC */
+#define EN_CRC_SOFTWARE      /* è½¯ä»¶ CRC */
 
-/* Flash µØÖ·ÊÇ·ñÁ¬Ðø£¨·ñ£©*/
+/* Flash åœ°å€æ˜¯å¦è¿žç»­ï¼ˆå¦ï¼‰*/
 #define FALSH_ADDRESS_CONTINUE (FALSE)
 
 
-/********** FIFO ÅäÖÃ **********/
-/* ×ÜÏß½ÓÊÕ FIFO ±êÊ¶ */
+/********** FIFO é…ç½® **********/
+/* æ€»çº¿æŽ¥æ”¶ FIFO æ ‡è¯† */
 #define RX_BUS_FIFO ('r')
 
 #ifdef EN_CAN_TP
-#define RX_BUS_FIFO_LEN (300u)   /* CAN£º½ÓÊÕ FIFO ³¤¶È */
+#define RX_BUS_FIFO_LEN (300u)   /* CANï¼šæŽ¥æ”¶ FIFO é•¿åº¦ */
 #elif (defined EN_LIN_TP)
-#define RX_BUS_FIFO_LEN (50)     /* LIN£º½ÓÊÕ FIFO ³¤¶È */
+#define RX_BUS_FIFO_LEN (50)     /* LINï¼šæŽ¥æ”¶ FIFO é•¿åº¦ */
 #else
-#define RX_BUS_FIFO_LEN (50u)    /* Ä¬ÈÏ½ÓÊÕ FIFO ³¤¶È */
+#define RX_BUS_FIFO_LEN (50u)    /* é»˜è®¤æŽ¥æ”¶ FIFO é•¿åº¦ */
 #endif
 
 #ifdef EN_CAN_TP
-#define TX_BUS_FIFO     ('t')    /* ×ÜÏß·¢ËÍ FIFO ±êÊ¶ */
-#define TX_BUS_FIFO_LEN (100u)   /* CAN£º·¢ËÍ FIFO ³¤¶È */
+#define TX_BUS_FIFO     ('t')    /* æ€»çº¿å‘é€ FIFO æ ‡è¯† */
+#define TX_BUS_FIFO_LEN (100u)   /* CANï¼šå‘é€ FIFO é•¿åº¦ */
 #elif (defined EN_LIN_TP)
-#define TX_BUS_FIFO     ('t')    /* ×ÜÏß·¢ËÍ FIFO ±êÊ¶ */
-#define TX_BUS_FIFO_LEN (50u)    /* LIN£º·¢ËÍ FIFO ³¤¶È */
+#define TX_BUS_FIFO     ('t')    /* æ€»çº¿å‘é€ FIFO æ ‡è¯† */
+#define TX_BUS_FIFO_LEN (50u)    /* LINï¼šå‘é€ FIFO é•¿åº¦ */
 #endif
 
 
-/********** FOTA A/B ·ÖÇøÅäÖÃ **********/
-//#define EN_SUPPORT_APP_B       /* Ö§³Ö B ÇøÓ¦ÓÃ */
+/********** FOTA A/B åˆ†åŒºé…ç½® **********/
+//#define EN_SUPPORT_APP_B       /* æ”¯æŒ B åŒºåº”ç”¨ */
 
 typedef enum
 {
-    APP_A_TYPE = 0u,            /* A ÇøÓ¦ÓÃ */
+    APP_A_TYPE = 0u,            /* A åŒºåº”ç”¨ */
 #ifdef EN_SUPPORT_APP_B
-    APP_B_TYPE = 1u,            /* B ÇøÓ¦ÓÃ */
+    APP_B_TYPE = 1u,            /* B åŒºåº”ç”¨ */
 #endif
-    APP_INVLID_TYPE = 0xFFu     /* ÎÞÐ§Ó¦ÓÃÀàÐÍ */
+    APP_INVLID_TYPE = 0xFFu     /* æ— æ•ˆåº”ç”¨ç±»åž‹ */
 } tAPPType;
 
 #ifdef EN_SUPPORT_APP_B
-/* Èô×îÐÂÓ¦ÓÃÎÞÐ§£¬Ôò»ØÍËÖÁ¾ÉÓ¦ÓÃ */
+/* è‹¥æœ€æ–°åº”ç”¨æ— æ•ˆï¼Œåˆ™å›žé€€è‡³æ—§åº”ç”¨ */
 #define EN_NEWEST_APP_INVALID_JUMP_OLD_APP
 #endif
 
 
-/************* È«¾ÖÖÐ¶Ï¿ØÖÆ *************/
+/************* å…¨å±€ä¸­æ–­æŽ§åˆ¶ *************/
 #define DisableAllInterrupts()  INT_SYS_DisableIRQGlobal()
 #define EnableAllInterrupts()   INT_SYS_EnableIRQGlobal()
 
 
 
-/******** MCU ÐÍºÅ£¨Ó°ÏìÉÈÇø²Á³ýÊ±¼ä£© ********/
+/******** MCU åž‹å·ï¼ˆå½±å“æ‰‡åŒºæ“¦é™¤æ—¶é—´ï¼‰ ********/
 #define MCU_S12Z    (1)
 #define MCU_S32K14x (2)
 
-#define MCU_TYPE (MCU_S32K14x)   /* µ±Ç° MCU ÀàÐÍ */
+#define MCU_TYPE (MCU_S32K14x)   /* å½“å‰ MCU ç±»åž‹ */
 
 
-/****** Ìø×ª APP Ç°µÄÑÓÊ±£¨Î´ÊÕµ½ UDS ÏûÏ¢Ê±£© ******/
+/****** è·³è½¬ APP å‰çš„å»¶æ—¶ï¼ˆæœªæ”¶åˆ° UDS æ¶ˆæ¯æ—¶ï¼‰ ******/
 //#define EN_DELAY_TIME
-#define DELAY_MAX_TIME_MS (5000u)   /* ×î´óÑÓÊ± 5 Ãë */
+#define DELAY_MAX_TIME_MS (5000u)   /* æœ€å¤§å»¶æ—¶ 5 ç§’ */
 //******************************** Defines **********************************//
 //---------------------------------------------------------------------------//
 //******************************** Typedefs *********************************//
@@ -163,8 +163,8 @@ typedef enum
 //**************************** extern  Variables ****************************//
 //**************************** extern  Variables ****************************//
 //---------------------------------------------------------------------------//
-//******************************** º¯ÊýÉùÃ÷ ***********************************//
-//******************************** º¯ÊýÉùÃ÷ ***********************************//
+//******************************** å‡½æ•°å£°æ˜Ž ***********************************//
+//******************************** å‡½æ•°å£°æ˜Ž ***********************************//
 
 #endif /*__USER_CONFIG_H__*/
 

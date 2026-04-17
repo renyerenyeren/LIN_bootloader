@@ -22,13 +22,13 @@ extern "C" {
 //******************************** Includes *********************************//
 //---------------------------------------------------------------------------//
 //******************************** Defines **********************************//
-/* µ÷ÊÔ¹¦ÄÜÍ³Ò»ºê¶¨Òå£ºÍ¨¹ıºê¿ª¹Ø²Ã¼ôµ÷ÊÔ´úÂë */
-/* µ÷ÊÔGPIO¿ØÖÆºê */
+/* è°ƒè¯•åŠŸèƒ½ç»Ÿä¸€å®å®šä¹‰ï¼šé€šè¿‡å®å¼€å…³è£å‰ªè°ƒè¯•ä»£ç  */
+/* è°ƒè¯•GPIOæ§åˆ¶å® */
 #ifdef EN_DEBUG_IO
-#define InitDebugIO()            DEBUG_IO_Init()            /* ³õÊ¼»¯µ÷ÊÔGPIO */
-#define SetDebugIOHigh()         DEBUG_IO_SetDebugIOHigh()  /* µ÷ÊÔGPIOÖÃ¸ß */
-#define SetDebugIOLow()          DEBUG_IO_SetDebugIOLow()   /* µ÷ÊÔGPIOÖÃµÍ */
-#define ToggleDebugIO()          DEBUG_IO_ToggleDebugIO()   /* µ÷ÊÔGPIO·­×ª */
+#define InitDebugIO()            DEBUG_IO_Init()            /* åˆå§‹åŒ–è°ƒè¯•GPIO */
+#define SetDebugIOHigh()         DEBUG_IO_SetDebugIOHigh()  /* è°ƒè¯•GPIOç½®é«˜ */
+#define SetDebugIOLow()          DEBUG_IO_SetDebugIOLow()   /* è°ƒè¯•GPIOç½®ä½ */
+#define ToggleDebugIO()          DEBUG_IO_ToggleDebugIO()   /* è°ƒè¯•GPIOç¿»è½¬ */
 #else
 #define InitDebugIO()
 #define SetDebugIOHigh()
@@ -36,22 +36,22 @@ extern "C" {
 #define ToggleDebugIO()
 #endif
 
-/* µ÷ÊÔ¶¨Ê±Æ÷ºê */
+/* è°ƒè¯•å®šæ—¶å™¨å® */
 #ifdef EN_DEBUG_TIMER
-#define InitDebugTimer()         DEBUG_TIMER_Init()           /* ³õÊ¼»¯µ÷ÊÔ¶¨Ê±Æ÷ */
-#define GetDegbuTimerValue()     DEBUG_TIMER_GetTimerValue()  /* »ñÈ¡¶¨Ê±Æ÷¼ÆÊıÖµ */
+#define InitDebugTimer()         DEBUG_TIMER_Init()           /* åˆå§‹åŒ–è°ƒè¯•å®šæ—¶å™¨ */
+#define GetDegbuTimerValue()     DEBUG_TIMER_GetTimerValue()  /* è·å–å®šæ—¶å™¨è®¡æ•°å€¼ */
 #else
 #define InitDebugTimer()
 #define GetDegbuTimerValue()
 #endif
 
-/* µ÷ÊÔ´òÓ¡£¨´®¿Ú£©ºê */
+/* è°ƒè¯•æ‰“å°ï¼ˆä¸²å£ï¼‰å® */
 #ifdef EN_DEBUG_PRINT
-#define DEBUG_LOG_BUF_SIZE       (200u)                              /* µ÷ÊÔÈÕÖ¾»º³åÇø´óĞ¡ */
+#define DEBUG_LOG_BUF_SIZE       (200u)                              /* è°ƒè¯•æ—¥å¿—ç¼“å†²åŒºå¤§å° */
 extern void Bootloader_DebugPrintInit(void);
 extern void Bootloader_DebugPrint(const char *fmt, ...);
-#define InitDebugPrint()           Bootloader_DebugPrintInit()        /* ³õÊ¼»¯µ÷ÊÔ´òÓ¡ */
-#define Debug_Printf(fmt, args...) Bootloader_DebugPrint(fmt, ##args) /* ¸ñÊ½»¯´òÓ¡£¨Ààprintf£© */
+#define InitDebugPrint()           Bootloader_DebugPrintInit()        /* åˆå§‹åŒ–è°ƒè¯•æ‰“å° */
+#define Debug_Printf(fmt, args...) Bootloader_DebugPrint(fmt, ##args) /* æ ¼å¼åŒ–æ‰“å°ï¼ˆç±»printfï¼‰ */
 #else
 #define InitDebugPrint()
 #define Debug_Printf(fmt, args...)
@@ -70,9 +70,9 @@ extern void Bootloader_DebugPrint(const char *fmt, ...);
 //**************************** extern  Variables ****************************//
 //**************************** extern  Variables ****************************//
 //---------------------------------------------------------------------------//
-//******************************** º¯ÊıÉùÃ÷ ***********************************//
+//******************************** å‡½æ•°å£°æ˜ ***********************************//
 extern void BOOTLOADER_DEBUG_Init(void);
-//******************************** º¯ÊıÉùÃ÷ ***********************************//
+//******************************** å‡½æ•°å£°æ˜ ***********************************//
 
 #if defined (__cplusplus)
 }
