@@ -6,7 +6,7 @@
 #define __INCLUDES_H__
 
 //******************************** Includes *********************************//
-#include "cpu.h"
+#include "Cpu.h"
 #include "common_types.h"
 #include "toolchain.h"
 //#include "autolibc.h"
