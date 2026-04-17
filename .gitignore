@@ -8,4 +8,3 @@ LIN_bootloader.code-workspace
 .vscode/
 *.g_c
 *.g_x
-.cproject
