@@ -87,8 +87,8 @@
 
 
 /*********** CRC 配置 ***********/
-//#define EN_CRC_HARDWARE    /* 硬件 CRC */
-#define EN_CRC_SOFTWARE      /* 软件 CRC */
+#define EN_CRC_HARDWARE    /* 硬件 CRC */
+//#define EN_CRC_SOFTWARE      /* 软件 CRC */
 
 /* Flash 地址是否连续（否）*/
 #define FALSH_ADDRESS_CONTINUE (FALSE)

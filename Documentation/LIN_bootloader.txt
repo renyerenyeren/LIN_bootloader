@@ -150,6 +150,19 @@ Module "lpuart1"   (component lpuart)
    - lpuart1_LPUART_DRV_SetTxBuffer -Sets the internal driver reference to the tx buffer.
    - lpuart1_LPUART_DRV_SetRxBuffer -Sets the internal driver reference to the rx buffer.
 
+Module "crc1"      (component crc)
+   - crc1_CRC_DRV_Init -This function initializes CRC driver based on user configuration input. The user must make sure that 
+                the clock is enabled.
+   - crc1_CRC_DRV_Deinit -This function sets the default configuration.
+   - crc1_CRC_DRV_WriteData -This function appends a block of bytes to the current CRC calculation.
+   - crc1_CRC_DRV_GetCrcResult -This function returns the current result of the CRC calculation.
+   - crc1_CRC_DRV_Configure -This function configures the CRC module from a user configuration structure.
+   - crc1_CRC_DRV_GetCrc32 -This function appends 32-bit data to the current CRC calculation and returns new result.
+   - crc1_CRC_DRV_GetCrc16 -This function appends 16-bit data to the current CRC calculation and returns new result.
+   - crc1_CRC_DRV_GetCrc8 -This function appends 8-bit data to the current CRC calculation and returns new result.
+   - crc1_CRC_DRV_GetConfig -This function Get configures of the CRC module currently.
+   - crc1_CRC_DRV_GetDefaultConfig -This function Get default configures the CRC module for user configuration structure.
+
 Module "Cpu"       (component S32K144_100)
    - Cpu_SystemInit -This function disables the watchdog, enables FPU and the power mode protection. SystemInit is called from 
                 startup_device file.

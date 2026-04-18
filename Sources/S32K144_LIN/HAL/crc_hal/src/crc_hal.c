@@ -10,11 +10,7 @@
 
 // 硬件 CRC 支持
 #ifdef EN_CRC_HARDWARE
-//#include "cpu.h"
-//#include "crc_cfg.h"
-//#include "crc_driver.h"      /* SDK CRC 驱动头文件 */
-//#include "crc_hw_access.h"   /* SDK CRC 硬件访问头文件 */
-//#include "clock_manager.h"   /* SDK 时钟管理头文件 */
+#include "crc1.h"
 #endif
 //******************************** Includes *********************************//
 //---------------------------------------------------------------------------//
@@ -93,7 +89,7 @@ static const uint16 g_dnpCrcTable[256u] = {
 bool CRC_HAL_Init(void)
 {
 #ifdef EN_CRC_HARDWARE
-    Crc_Init();     // 使能 CRC 硬件时钟并初始化驱动
+	CRC_DRV_Init(INST_CRC1, &crc1_InitConfig0);
 #endif
     return TRUE;
 }
@@ -108,25 +104,14 @@ void CRC_HAL_StartCrc(uint32_t *m_pCurCrc)
 #ifdef EN_CRC_HARDWARE  // TODO:补充硬件CRC开始
     if (NULL_PTR != m_pCurCrc)
     {
-        crc_user_config_t userConfig;
-        
-        // 1. 获取默认配置
-        CRC_DRV_GetDefaultConfig(&userConfig);
-        
-        // 2. 根据 DNP CRC-16 参数修改配置
-        userConfig.crcWidth = CRC_WIDTH_16;          // 16位CRC
-        userConfig.seed = *m_pCurCrc & 0xFFFFu;      // 使用传入的种子
-        userConfig.polynomial = 0x3D65u;             // DNP多项式
-        userConfig.readTranspose = CRC_TRANSPOSE_BOTH; // 输出字节/位反转
-        userConfig.writeTranspose = CRC_TRANSPOSE_BOTH;// 输入字节/位反转
-        userConfig.complementChecksum = FALSE;        // 我们将在EndCrc中手动取反
-        
-        // 3. 用新配置初始化硬件模块，相当于软件“开始”
-        CRC_DRV_Init(INST_CRC1, &userConfig);
+        *m_pCurCrc = 0u;
+        CRC_DRV_Configure(INST_CRC1, &crc1_InitConfig0);
     }
 #elif defined(EN_CRC_SOFTWARE)
-    ASSERT(NULL_PTR == m_pCurCrc);
-    *m_pCurCrc = 0u;
+    if (NULL_PTR != m_pCurCrc)
+    {
+    	*m_pCurCrc = 0u;
+    }
 #else
     #error "Non CRC module enabled!"
 #endif
@@ -150,12 +135,7 @@ void CRC_HAL_EndCrc(uint32_t *m_pCurCrc)
 #ifdef EN_CRC_HARDWARE    // TODO:补充硬件CRC结束
     if (NULL_PTR != m_pCurCrc)
     {
-        uint32_t result;
-        
-        // 1. 从硬件获取最终 CRC 结果
-        result = CRC_DRV_GetCrcResult(INST_CRC1);
-        
-        // 2. 根据 DNP CRC-16 规范，对结果取反并仅保留低16位
+        uint32_t result = CRC_DRV_GetCrcResult(INST_CRC1);
         *m_pCurCrc = (~result) & 0xFFFFu;
     }
 #elif defined(EN_CRC_SOFTWARE)
@@ -181,17 +161,9 @@ void CRC_HAL_CalculateCRCOnce(const uint8_t *i_pucDataBuf,
         return;
     }
     
-#ifdef EN_CRC_HARDWARE
     CRC_HAL_StartCrc(m_pCurCrc);
     UpadataHardwareCrc16(i_pucDataBuf, i_ulDataLen, m_pCurCrc);
     CRC_HAL_EndCrc(m_pCurCrc);
-#elif defined(EN_CRC_SOFTWARE)
-    CRC_HAL_StartCrc(m_pCurCrc);
-    UpadataSoftwareCrc16(i_pucDataBuf, i_ulDataLen, m_pCurCrc);
-    CRC_HAL_EndCrc(m_pCurCrc);
-#else
-    #error "Pls define EN_CRC_HARDWARE or EN_CRC_SOFTWARE"
-#endif
 }
 
 /*---------------------------------------------------------------------------
@@ -220,38 +192,13 @@ static void UpadataSoftwareCrc16(const uint8 *i_pDataBuf,
  *---------------------------------------------------------------------------*/
 #ifdef EN_CRC_HARDWARE
 
-static void UpadataHardwareCrc16(const uint8_t *i_pucDataBuf, 
-                                 const uint32_t i_ulDataLen, 
+static void UpadataHardwareCrc16(const uint8_t *i_pucDataBuf,
+                                 const uint32_t i_ulDataLen,
                                        uint32_t *m_pCurCrc)
 {
-    (void)m_pCurCrc;  // 硬件模式下不使用该参数
-    
-    if (NULL_PTR == i_pucDataBuf || 0u == i_ulDataLen)
-    {
-        return;
-    }
-    
-    // 使用 SDK API 写入数据，硬件会自动处理所有对齐和位宽问题
-    CRC_DRV_WriteData(INST_CRC1, i_pucDataBuf, i_ulDataLen);
-}
+    (void)m_pCurCrc;
+    if (i_pucDataBuf == NULL || i_ulDataLen == 0) return;
 
-static void Crc_Init(void)
-{
-    // 1. 使能 CRC 外设时钟
-    CLOCK_SYS_EnableCrcClock(0U);
-    
-    // 2. 获取默认配置并初始化模块
-    crc_user_config_t userConfig;
-    CRC_DRV_GetDefaultConfig(&userConfig);
-    
-    // 3. 配置 DNP CRC-16 参数
-    userConfig.crcWidth = CRC_WIDTH_16;
-    userConfig.seed = 0x0000u;           // 初始种子，StartCrc 时会重新设置
-    userConfig.polynomial = 0x3D65u;
-    userConfig.readTranspose = CRC_TRANSPOSE_BOTH;
-    userConfig.writeTranspose = CRC_TRANSPOSE_BOTH;
-    userConfig.complementChecksum = FALSE;
-    
-    CRC_DRV_Init(INST_CRC1, &userConfig);
+    CRC_DRV_WriteData(INST_CRC1, i_pucDataBuf, i_ulDataLen);
 }
 #endif

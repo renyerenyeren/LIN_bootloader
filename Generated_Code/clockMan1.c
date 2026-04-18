@@ -7,7 +7,7 @@
 **     Version     : Component SDK_S32K1xx_15, Driver 01.00, CPU db: 3.00.000
 **     Repository  : SDK_S32K1xx_15
 **     Compiler    : GNU C Compiler
-**     Date/Time   : 2026-04-14, 17:03, # CodeGen: 3
+**     Date/Time   : 2026-04-18, 16:50, # CodeGen: 18
 **
 **     Copyright 1997 - 2015 Freescale Semiconductor, Inc. 
 **     Copyright 2016-2017 NXP 
@@ -55,6 +55,13 @@
  * ************************************************************************* */
 /*! @brief peripheral clock configuration 0 */     
 peripheral_clock_config_t peripheralClockConfig0[NUM_OF_PERIPHERAL_CLOCKS_0] = {
+    {
+        .clockName        = CRC0_CLK,
+        .clkGate          = true,
+        .clkSrc           = CLK_SRC_OFF,
+        .frac             = MULTIPLY_BY_ONE,
+        .divider          = DIVIDE_BY_ONE,
+    },
     {
         .clockName        = DMAMUX0_CLK,
         .clkGate          = true,
