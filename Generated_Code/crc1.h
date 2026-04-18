@@ -7,7 +7,7 @@
 **     Version     : Component SDK_S32K1xx_15, Driver 01.00, CPU db: 3.00.000
 **     Repository  : SDK_S32K1xx_15
 **     Compiler    : GNU C Compiler
-**     Date/Time   : 2026-04-18, 16:50, # CodeGen: 18
+**     Date/Time   : 2026-04-19, 00:15, # CodeGen: 0
 **     Contents    :
 **         CRC_DRV_Init             - status_t CRC_DRV_Init(uint32_t instance,const crc_user_config_t *...
 **         CRC_DRV_Deinit           - status_t CRC_DRV_Deinit(uint32_t instance);

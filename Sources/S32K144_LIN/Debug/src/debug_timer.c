@@ -43,7 +43,7 @@ void DEBUG_TIMER_Init(void)
  * @return 定时器当前计数值（uint32类型）
  * @note   预留接口，当前固定返回 0
  */
-uint32 DEBUG_TIMER_GetTimerValue(void)
+uint32_t DEBUG_TIMER_GetTimerValue(void)
 {
 //    // 定义定时器值变量，默认初始化为0
 //	uint32 timerValue = 0u;

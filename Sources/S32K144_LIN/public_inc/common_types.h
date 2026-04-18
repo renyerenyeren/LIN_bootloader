@@ -111,57 +111,57 @@
 //******************************** Defines **********************************//
 //---------------------------------------------------------------------------//
 //******************************** Typedefs *********************************//
-/* 有符号整数类型 */
-typedef signed char        sint8_t;
-typedef signed short       sint16_t;
-typedef signed int         sint32_t;
-
-/** 布尔类型（无符号字符） */
-typedef unsigned char      boolean;
-
-/** 64位无符号整数（用于时间戳） */
-typedef unsigned long long uint64;
-typedef signed long long   sint64_t;
-
-#if (!defined TYPEDEFS_H) && (!defined _STDINT) && (!defined _SYS__STDINT_H) && (!defined _EWL_CSTDINT)
-    typedef unsigned char       uint8_t;
-    typedef unsigned short      uint16_t;
-    typedef unsigned int        uint32_t;
-
-    typedef volatile unsigned char  vuint8_t;
-    typedef volatile unsigned short vuint16_t;
-    typedef volatile unsigned int   vuint32_t;
-    typedef volatile char           vint8_t;
-    typedef volatile short          vint16_t;
-    typedef volatile int            vint32_t;
-#endif
-
-/* 旧类型定义（兼容 FECLLD） */
-typedef uint32_t uint32;
-typedef uint16_t uint16;
-typedef uint8_t  uint8;
-
-#if (!defined TYPEDEFS_H) && (!defined _STDINT) && (!defined _SYS__STDINT_H) && (!defined _EWL_CSTDINT)
-    typedef sint64_t int64_t;
-    typedef sint32_t int32_t;
-    typedef sint16_t int16_t;
-    typedef sint8_t  int8_t;
-#endif
-
-typedef sint8_t  sint8;
-typedef sint16_t sint16;
-typedef sint32_t sint32;
-
-#if (!defined TYPEDEFS_H) && (!defined _STDINT)
-    typedef unsigned long long uint64_t;
-#endif
-
-/* 通用别名 */
-typedef int          int_t;
-typedef char         char_t;
-typedef unsigned int uint_t;
-typedef double       float64_t;
-typedef unsigned int uaddr_t;
+///* 有符号整数类型 */
+//typedef signed char        sint8_t;
+//typedef signed short       sint16_t;
+//typedef signed int         sint32_t;
+//
+///** 布尔类型（无符号字符） */
+//typedef unsigned char      boolean;
+//
+///** 64位无符号整数（用于时间戳） */
+//typedef unsigned long long uint64;
+//typedef signed long long   sint64_t;
+//
+//#if (!defined TYPEDEFS_H) && (!defined _STDINT) && (!defined _SYS__STDINT_H) && (!defined _EWL_CSTDINT)
+//    typedef unsigned char       uint8_t;
+//    typedef unsigned short      uint16_t;
+//    typedef unsigned int        uint32_t;
+//
+//    typedef volatile unsigned char  vuint8_t;
+//    typedef volatile unsigned short vuint16_t;
+//    typedef volatile unsigned int   vuint32_t;
+//    typedef volatile char           vint8_t;
+//    typedef volatile short          vint16_t;
+//    typedef volatile int            vint32_t;
+//#endif
+//
+///* 旧类型定义（兼容 FECLLD） */
+//typedef uint32_t uint32;
+//typedef uint16_t uint16;
+//typedef uint8_t  uint8;
+//
+//#if (!defined TYPEDEFS_H) && (!defined _STDINT) && (!defined _SYS__STDINT_H) && (!defined _EWL_CSTDINT)
+//    typedef sint64_t int64_t;
+//    typedef sint32_t int32_t;
+//    typedef sint16_t int16_t;
+//    typedef sint8_t  int8_t;
+//#endif
+//
+//typedef sint8_t  sint8;
+//typedef sint16_t sint16;
+//typedef sint32_t sint32;
+//
+//#if (!defined TYPEDEFS_H) && (!defined _STDINT)
+//    typedef unsigned long long uint64_t;
+//#endif
+//
+///* 通用别名 */
+//typedef int          int_t;
+//typedef char         char_t;
+//typedef unsigned int uint_t;
+//typedef double       float64_t;
+//typedef unsigned int uaddr_t;
 //******************************** Typedefs *********************************//
 //---------------------------------------------------------------------------//
 //**************************** Interface Structs ****************************//
