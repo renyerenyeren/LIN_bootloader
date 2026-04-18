@@ -6,9 +6,15 @@
  */
 
 //******************************** Includes *********************************//
+/**
+ * @file    crc_hal.c
+ * @brief   CRC校验硬件抽象层实现
+ * @details 支持软件和硬件两种CRC计算方式
+ *          - 软件：基于查表法的CRC16-DNP实现
+ *          - 硬件：基于MCU内置CRC模块
+ */
 #include "crc_hal.h"
 
-// 硬件 CRC 支持
 #ifdef EN_CRC_HARDWARE
 #include "crc1.h"
 #endif
@@ -21,33 +27,31 @@
 //******************************** Macros ***********************************//
 //---------------------------------------------------------------------------//
 //******************************** 函数声明   *********************************//
-// 软件 CRC16 相关函数前向声明
 #ifdef EN_CRC_SOFTWARE
 static void UpadataSoftwareCrc16(const uint8 *i_pDataBuf, 
                                  const uint32 i_dataLen, 
                                        uint32 *m_pCurCrc);
 #endif
 
-
-// 硬件 CRC 相关函数前向声明
 #ifdef EN_CRC_HARDWARE
 static void Crc_Init(void);
 static void UpadataHardwareCrc16(const uint8_t *i_pucDataBuf, 
-                                 const uint32_t i_ulDataLen, 
-                                       uint32_t *m_pCurCrc);
+                                 const uint32 i_ulDataLen, 
+                                       uint32 *m_pCurCrc);
 #endif
 //******************************** 函数声明   *********************************//
 //---------------------------------------------------------------------------//
 //******************************** Variables ********************************//
 #ifdef EN_CRC_SOFTWARE
-/*
-  *crc table dnp crc table 
-  *Poly: 0x3D65
-  *Init:  0x0000
-  *RefIn:true
-  *RefOut:true
-  *XorOut:0xFFFF
-*/
+/**
+ * @brief CRC16-DNP查表法常量表
+ * @details 参数配置：
+ *          - 多项式: 0x3D65
+ *          - 初始值: 0x0000
+ *          - 输入反转: true
+ *          - 输出反转: true
+ *          - 异或输出: 0xFFFF
+ */
 static const uint16 g_dnpCrcTable[256u] = {
 0x0000, 0x365e, 0x6cbc, 0x5ae2, 0xd978, 0xef26, 0xb5c4, 0x839a,
 0xff89, 0xc9d7, 0x9335, 0xa56b, 0x26f1, 0x10af, 0x4a4d, 0x7c13,
@@ -86,41 +90,65 @@ static const uint16 g_dnpCrcTable[256u] = {
 //******************************** Variables ********************************//
 //---------------------------------------------------------------------------//
 //******************************** Functions ********************************//
+/**
+ * @brief 初始化CRC模块
+ * @return TRUE 初始化成功
+ */
 bool CRC_HAL_Init(void)
 {
+    // 1. 硬件CRC初始化
 #ifdef EN_CRC_HARDWARE
-	CRC_DRV_Init(INST_CRC1, &crc1_InitConfig0);
+    CRC_DRV_Init(INST_CRC1, &crc1_InitConfig0);
 #endif
     return TRUE;
 }
 
+/**
+ * @brief 反初始化CRC模块
+ */
 void CRC_HAL_Deinit(void)
 {
-    // 目前为空，未实现硬件资源释放
+    // 1. 硬件资源释放（当前未实现）
 }
 
+/**
+ * @brief 开始CRC计算
+ * @param m_pCurCrc CRC值指针
+ */
 void CRC_HAL_StartCrc(uint32_t *m_pCurCrc)
 {
-#ifdef EN_CRC_HARDWARE  // TODO:补充硬件CRC开始
+    // 1. 硬件CRC初始化
+#ifdef EN_CRC_HARDWARE
     if (NULL_PTR != m_pCurCrc)
     {
+        // 1.1 初始化CRC值为0
         *m_pCurCrc = 0u;
+        // 1.2 配置硬件CRC模块
         CRC_DRV_Configure(INST_CRC1, &crc1_InitConfig0);
     }
+    // 2. 软件CRC初始化
 #elif defined(EN_CRC_SOFTWARE)
     if (NULL_PTR != m_pCurCrc)
     {
-    	*m_pCurCrc = 0u;
+        // 2.1 初始化CRC值为0
+        *m_pCurCrc = 0u;
     }
 #else
     #error "Non CRC module enabled!"
 #endif
 }
 
+/**
+ * @brief 更新CRC计算
+ * @param i_pucDataBuf 数据缓冲区指针
+ * @param i_ulDataLen 数据长度
+ * @param m_pCurCrc CRC值指针
+ */
 void CRC_HAL_UpadataCrc(const uint8_t *i_pucDataBuf, 
                         const uint32_t i_ulDataLen, 
                               uint32_t *m_pCurCrc)
 {
+    // 1. 根据配置选择CRC计算方式
 #ifdef EN_CRC_HARDWARE
     UpadataHardwareCrc16(i_pucDataBuf, i_ulDataLen, m_pCurCrc);
 #elif defined(EN_CRC_SOFTWARE)
@@ -130,18 +158,27 @@ void CRC_HAL_UpadataCrc(const uint8_t *i_pucDataBuf,
 #endif
 }
 
+/**
+ * @brief 结束CRC计算
+ * @param m_pCurCrc CRC值指针
+ */
 void CRC_HAL_EndCrc(uint32_t *m_pCurCrc)
 {
-#ifdef EN_CRC_HARDWARE    // TODO:补充硬件CRC结束
+    // 1. 硬件CRC结束处理
+#ifdef EN_CRC_HARDWARE
     if (NULL_PTR != m_pCurCrc)
     {
+        // 1.1 获取硬件CRC结果
         uint32_t result = CRC_DRV_GetCrcResult(INST_CRC1);
+        // 1.2 取反并截取低16位
         *m_pCurCrc = (~result) & 0xFFFFu;
     }
+    // 2. 软件CRC结束处理
 #elif defined(EN_CRC_SOFTWARE)
-        uint32 crc = *m_pCurCrc;
     if (NULL_PTR != m_pCurCrc)
     {
+        // 2.1 取反并截取低16位
+        uint32 crc = *m_pCurCrc;
         *m_pCurCrc = (uint32)((~crc) & 0xFFFFu);
     }
 #else
@@ -149,11 +186,17 @@ void CRC_HAL_EndCrc(uint32_t *m_pCurCrc)
 #endif
 }
 
+/**
+ * @brief 一次性完成CRC计算
+ * @param i_pucDataBuf 数据缓冲区指针
+ * @param i_ulDataLen 数据长度
+ * @param m_pCurCrc CRC值指针
+ */
 void CRC_HAL_CalculateCRCOnce(const uint8_t *i_pucDataBuf, 
                               const uint32_t i_ulDataLen, 
                               uint32_t *m_pCurCrc)
 {
-    /* 参数校验 */
+    // 1. 参数校验
     if (NULL_PTR == i_pucDataBuf || 
         0u == i_ulDataLen        || 
         NULL_PTR == m_pCurCrc)
@@ -161,44 +204,59 @@ void CRC_HAL_CalculateCRCOnce(const uint8_t *i_pucDataBuf,
         return;
     }
     
+    // 2. 执行CRC计算流程
+    // 2.1 初始化CRC
     CRC_HAL_StartCrc(m_pCurCrc);
+    // 2.2 更新CRC计算
     UpadataHardwareCrc16(i_pucDataBuf, i_ulDataLen, m_pCurCrc);
+    // 2.3 结束CRC计算
     CRC_HAL_EndCrc(m_pCurCrc);
 }
 
-/*---------------------------------------------------------------------------
- * 软件 CRC16 查表实现（内部函数）
- *---------------------------------------------------------------------------*/
 #ifdef EN_CRC_SOFTWARE
+/**
+ * @brief 软件 CRC16 查表计算
+ * @param i_pDataBuf 数据缓冲区指针
+ * @param i_dataLen 数据长度
+ * @param m_pCurCrc CRC值指针
+ */
 static void UpadataSoftwareCrc16(const uint8 *i_pDataBuf, 
                                  const uint32 i_dataLen, 
                                        uint32 *m_pCurCrc)
 {
-    uint16 crc = (uint16)*m_pCurCrc;   // 从当前 CRC 值开始迭代
+    // 1. 初始化CRC值
+    uint16 crc = (uint16)*m_pCurCrc;
     uint32 index;
 
+    // 2. 查表法计算CRC
     for (index = 0u; index < i_dataLen; index++)
     {
-        // 标准查表算法：crc = (crc >> 8) ^ table[(crc ^ data_byte) & 0xFF]
+        // 2.1 标准查表算法：crc = (crc >> 8) ^ table[(crc ^ data_byte) & 0xFF]
         crc = (crc >> 8) ^ g_dnpCrcTable[(crc ^ i_pDataBuf[index]) & 0x00FF];
     }
 
+    // 3. 保存结果
     *m_pCurCrc = crc;
 }
 #endif
 
-/*---------------------------------------------------------------------------
- * 硬件 CRC 实现（仅当 EN_CRC_HARDWARE 定义）
- *---------------------------------------------------------------------------*/
 #ifdef EN_CRC_HARDWARE
-
+/**
+ * @brief 硬件 CRC16 计算
+ * @param i_pucDataBuf 数据缓冲区指针
+ * @param i_ulDataLen 数据长度
+ * @param m_pCurCrc CRC值指针（未使用）
+ */
 static void UpadataHardwareCrc16(const uint8_t *i_pucDataBuf,
                                  const uint32_t i_ulDataLen,
                                        uint32_t *m_pCurCrc)
 {
+    // 1. 参数校验
     (void)m_pCurCrc;
     if (i_pucDataBuf == NULL || i_ulDataLen == 0) return;
 
+    // 2. 写入数据到硬件CRC模块
     CRC_DRV_WriteData(INST_CRC1, i_pucDataBuf, i_ulDataLen);
 }
 #endif
+//******************************** Functions ********************************//
