@@ -27,17 +27,18 @@
 #include "Cpu.h"
 
 #include "bootloader_debug.h"
+#include "crc_hal.h"
 
   volatile int exit_code = 0;
 
 /* User includes (#include below this line is not maintained by Processor Expert) */
  void BSP_init()
  {
-	// 1. ?????
+	// 1. 初始化时钟
 	CLOCK_SYS_Init(g_clockManConfigsArr, CLOCK_MANAGER_CONFIG_CNT, g_clockManCallbacksArr, CLOCK_MANAGER_CALLBACK_CNT);
 	CLOCK_SYS_UpdateConfiguration(0U, CLOCK_MANAGER_POLICY_AGREEMENT);
 
-	// 2. ?????
+	// 2. 初始化所有引脚
 	PINS_DRV_Init(NUM_OF_CONFIGURED_PINS, g_pin_mux_InitConfigArr);
 
 	// 3.
@@ -61,6 +62,8 @@ int main(void)
 
     BSP_init();
     BOOTLOADER_DEBUG_Init();
+
+    CRC_HAL_Init();
 
   /* Write your code here */
   /* For example: for(;;) { } */
