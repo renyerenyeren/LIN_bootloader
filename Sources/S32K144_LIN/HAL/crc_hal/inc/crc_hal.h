@@ -37,15 +37,15 @@ typedef uint32 tCrc;
 extern bool CRC_HAL_Init  (void);
 extern void CRC_HAL_Deinit(void);
 
-extern void CRC_HAL_StartCrc  (uint32 *m_pCurCrc);
-extern void CRC_HAL_UpadataCrc(const uint8 *i_pucDataBuf, 
-                               const uint32 i_ulDataLen, 
-                                     uint32 *m_pCurCrc);
-extern void CRC_HAL_EndCrc    (uint32 *m_pCurCrc);
+extern void CRC_HAL_StartCrc  (uint32_t *m_pCurCrc);
+extern void CRC_HAL_UpadataCrc(const uint8_t *i_pucDataBuf, 
+                               const uint32_t i_ulDataLen, 
+                                     uint32_t *m_pCurCrc);
+extern void CRC_HAL_EndCrc    (uint32_t *m_pCurCrc);
 
 extern void CRC_HAL_CalculateCRCOnce(const uint8_t *i_pucDataBuf, 
                                      const uint32_t i_ulDataLen, 
-                                     uint32_t *m_pCurCrc);
+                                           uint32_t *m_pCurCrc);
 //******************************** 函数声明 ***********************************//
 
 #if defined (__cplusplus)

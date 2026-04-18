@@ -103,7 +103,7 @@ void CRC_HAL_Deinit(void)
     // 目前为空，未实现硬件资源释放
 }
 
-void CRC_HAL_StartCrc(uint32 *m_pCurCrc)
+void CRC_HAL_StartCrc(uint32_t *m_pCurCrc)
 {
 #ifdef EN_CRC_HARDWARE  // TODO:补充硬件CRC开始
     if (NULL_PTR != m_pCurCrc)
@@ -132,9 +132,9 @@ void CRC_HAL_StartCrc(uint32 *m_pCurCrc)
 #endif
 }
 
-void CRC_HAL_UpadataCrc(const uint8 *i_pucDataBuf, 
-                        const uint32 i_ulDataLen, 
-                              uint32 *m_pCurCrc)
+void CRC_HAL_UpadataCrc(const uint8_t *i_pucDataBuf, 
+                        const uint32_t i_ulDataLen, 
+                              uint32_t *m_pCurCrc)
 {
 #ifdef EN_CRC_HARDWARE
     UpadataHardwareCrc16(i_pucDataBuf, i_ulDataLen, m_pCurCrc);
@@ -145,7 +145,7 @@ void CRC_HAL_UpadataCrc(const uint8 *i_pucDataBuf,
 #endif
 }
 
-void CRC_HAL_EndCrc(uint32 *m_pCurCrc)
+void CRC_HAL_EndCrc(uint32_t *m_pCurCrc)
 {
 #ifdef EN_CRC_HARDWARE    // TODO:补充硬件CRC结束
     if (NULL_PTR != m_pCurCrc)
