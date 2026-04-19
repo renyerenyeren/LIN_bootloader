@@ -14,6 +14,7 @@ extern "C" {
 
 //******************************** Includes *********************************//
 #include "flash_hal_Cfg.h"
+#include "flash_driver.h"
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -23,6 +24,22 @@ extern "C" {
 //******************************** Defines **********************************//
 //---------------------------------------------------------------------------//
 //******************************** Typedefs *********************************//
+typedef struct
+{
+    status_t (*FLASH_EraseAllBlock)(const flash_ssd_config_t * pSSDConfig);
+    status_t (*FLASH_VerifyAllBlock)(const flash_ssd_config_t * pSSDConfig,uint8_t marginLevel);
+    status_t (*FLASH_EraseSector)(const flash_ssd_config_t * pSSDConfig,uint32_t dest,uint32_t size);
+    status_t (*FLASH_VerifySection)(const flash_ssd_config_t * pSSDConfig,uint32_t dest,uint16_t number,uint8_t marginLevel);
+    void (*FLASH_EraseSuspend)(void);
+    void (*FLASH_EraseResume)(void);
+    status_t (*FLASH_Program)(const flash_ssd_config_t * pSSDConfig,uint32_t dest, uint32_t size,const uint8_t * pData);
+    status_t (*FLASH_ProgramCheck)(const flash_ssd_config_t * pSSDConfig,uint32_t dest,uint32_t size,const uint8_t * pExpectedData,uint32_t * pFailAddr,uint8_t marginLevel);
+    status_t (*FLASH_ProgramSection)(const flash_ssd_config_t * pSSDConfig,uint32_t dest,uint16_t number);
+    status_t (*FLASH_EraseBlock)(const flash_ssd_config_t * pSSDConfig, uint32_t dest);
+    status_t (*FLASH_CommandSequence)(const flash_ssd_config_t * pSSDConfig);
+    status_t (*FLASH_VerifyBlock)(const flash_ssd_config_t * pSSDConfig,uint32_t dest,uint8_t marginLevel);
+} tFlashOptInfo;
+
 /**
  * @brief Flash 操作函数表
  * @note  所有函数指针由具体硬件抽象层实现，上层通过此结构体统一调用

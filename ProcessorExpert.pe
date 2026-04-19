@@ -16898,7 +16898,7 @@
         <ReadOnly>false</ReadOnly>
         <ListItemCount>1</ListItemCount>
         <UserReadOnly>false</UserReadOnly>
-        <Expanded>false</Expanded>
+        <Expanded>true</Expanded>
         <ItemsTypeState>Beans\flash\Items\S32K144_SDK01\flash_flashCfg.item</ItemsTypeState>
       </ItemState>
       <ItemState>
