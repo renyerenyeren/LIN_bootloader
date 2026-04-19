@@ -47,6 +47,13 @@ static tFlashOptInfo *g_pstFlashOptInfo = NULL;
 //---------------------------------------------------------------------------//
 //******************************** Functions ********************************//
 
+void InitFlash(void)
+{
+    /* Init flash */
+	FLASH_DRV_Init(&Flash_InitConfig0, &flashSSDConfig);
+
+}
+
 /**
  * @brief   注册 Flash 操作函数指针，供上层调用
  * @param   o_pFlashOperateAPI 指向操作结构体的指针，用于填充函数地址
