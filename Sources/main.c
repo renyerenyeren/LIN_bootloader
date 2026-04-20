@@ -43,6 +43,9 @@
 
 	// 3. 初始化crc控制器
     CRC_HAL_Init();
+
+  // 4. 初始化 flash 控制器
+  InitFlash();
  }
 
 /*! 
