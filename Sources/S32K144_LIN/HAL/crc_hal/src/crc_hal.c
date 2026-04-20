@@ -208,7 +208,7 @@ void CRC_HAL_CalculateCRCOnce(const uint8_t *i_pucDataBuf,
     // 2.1 初始化CRC
     CRC_HAL_StartCrc(m_pCurCrc);
     // 2.2 更新CRC计算
-    UpadataHardwareCrc16(i_pucDataBuf, i_ulDataLen, m_pCurCrc);
+    CRC_HAL_UpadataCrc(i_pucDataBuf, i_ulDataLen, m_pCurCrc);
     // 2.3 结束CRC计算
     CRC_HAL_EndCrc(m_pCurCrc);
 }

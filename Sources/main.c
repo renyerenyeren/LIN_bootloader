@@ -41,8 +41,8 @@
 	// 2. 初始化所有引脚
 	PINS_DRV_Init(NUM_OF_CONFIGURED_PINS, g_pin_mux_InitConfigArr);
 
-	// 3. 初始化flash控制器
-    InitFlash();
+	// 3. 初始化crc控制器
+    CRC_HAL_Init();
  }
 
 /*! 
