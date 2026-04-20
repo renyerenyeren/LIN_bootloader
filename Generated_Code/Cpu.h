@@ -7,7 +7,7 @@
 **     Version     : Component 01.197, Driver 01.00, CPU db: 3.00.000
 **     Datasheet   : S32K14XRM Rev. 2, 02/2017
 **     Compiler    : GNU C Compiler
-**     Date/Time   : 2026-04-18, 16:50, # CodeGen: 18
+**     Date/Time   : 2026-04-19, 00:29, # CodeGen: 1
 **     Abstract    :
 **
 **     Settings    :
@@ -63,6 +63,7 @@
 #include "edma_driver.h"
 #include "lpuart_driver.h"
 #include "crc_driver.h"
+#include "flash_driver.h"
 #include "system_S32K144.h"
 
 /* Including needed modules to compile this module/procedure */
@@ -71,6 +72,7 @@
 #include "dmaController1.h"
 #include "lpuart1.h"
 #include "crc1.h"
+#include "Flash1.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -36,8 +36,8 @@ static void UpadataSoftwareCrc16(const uint8 *i_pDataBuf,
 #ifdef EN_CRC_HARDWARE
 static void Crc_Init(void);
 static void UpadataHardwareCrc16(const uint8_t *i_pucDataBuf, 
-                                 const uint32 i_ulDataLen, 
-                                       uint32 *m_pCurCrc);
+                                 const uint32_t i_ulDataLen,
+                                       uint32_t *m_pCurCrc);
 #endif
 //******************************** 函数声明   *********************************//
 //---------------------------------------------------------------------------//
@@ -208,7 +208,7 @@ void CRC_HAL_CalculateCRCOnce(const uint8_t *i_pucDataBuf,
     // 2.1 初始化CRC
     CRC_HAL_StartCrc(m_pCurCrc);
     // 2.2 更新CRC计算
-    UpadataHardwareCrc16(i_pucDataBuf, i_ulDataLen, m_pCurCrc);
+    CRC_HAL_UpadataCrc(i_pucDataBuf, i_ulDataLen, m_pCurCrc);
     // 2.3 结束CRC计算
     CRC_HAL_EndCrc(m_pCurCrc);
 }

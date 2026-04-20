@@ -11,6 +11,7 @@ extern "C" {
 
 //******************************** Includes *********************************//
 #include "includes.h"
+#include <stdint.h>
 //******************************** Includes *********************************//
 //---------------------------------------------------------------------------//
 //******************************** Defines **********************************//
@@ -31,7 +32,7 @@ extern "C" {
 //******************************** 函数声明 ***********************************//
 #ifdef EN_DEBUG_TIMER
 extern void DEBUG_TIMER_Init(void);
-extern uint32 DEBUG_TIMER_GetTimerValue(void);
+extern uint32_t DEBUG_TIMER_GetTimerValue(void);
 extern void DEBUG_TIMER_Deinit(void);
 #endif
 //******************************** 函数声明 ***********************************//
