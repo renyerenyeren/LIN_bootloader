@@ -31,6 +31,12 @@ static bool FLASH_HAL_ReadData   (const uint32_t i_startAddr,
 //******************************** 函数声明   *********************************//
 //---------------------------------------------------------------------------//
 //******************************** Variables ********************************//
+/**
+ * @brief  Flash 用户默认配置（基地址与容量）
+ * @note  该结构体定义了 PFlash、DFlash 和 EERAM 的物理起始地址及大小，
+ *        由 FLASH_DRV_Init() 读取并填充至运行时配置 flashSSDConfig。
+ *        地址值与分区信息基于 S32K14x 默认存储器映射设定。
+ */
 static const flash_user_config_t Flash_InitConfig0 =
 {
     .PFlashBase = 0x00000000U,
@@ -40,13 +46,32 @@ static const flash_user_config_t Flash_InitConfig0 =
     .CallBack   = NULL_CALLBACK
 };
 
+/**
+ * @brief  Flash 运行时配置结构体
+ * @note  由 FLASH_DRV_Init() 根据用户配置和芯片寄存器（如 SIM->FCFG1）动态填充，
+ *        包含实际的 PFlash/DFlash 大小、EEPROM 备份区容量及操作回调。
+ *        所有后续 Flash 操作（擦除、写入、校验）均依赖此结构体中的参数。
+ */
 static flash_ssd_config_t flashSSDConfig;
 
+/**
+ * @brief  指向 Flash 驱动函数表的全局指针
+ * @note   Flash 驱动代码位于独立的地址段，其操作函数以偏移量形式存储。
+ *         InitFlashAPI() 会获取驱动基址并重定位该表中的所有函数指针，
+ *         g_pstFlashOptInfo 即指向重定位后的函数表，供 HAL 层调用底层驱动。
+ */
 static tFlashOptInfo *g_pstFlashOptInfo = NULL;
 //******************************** Variables ********************************//
 //---------------------------------------------------------------------------//
 //******************************** Functions ********************************//
 
+/**
+ * @brief   初始化 Flash 硬件驱动配置
+ * @note    该函数应在任何 Flash 擦写操作前调用。
+ *          调用底层 Flash 驱动初始化函数，将用户默认配置（Flash_InitConfig0）
+ *          填充到运行时配置结构体 flashSSDConfig 中，完成 PFlash/DFlash 基址、
+ *          大小及分区信息的设置。
+ */
 void InitFlash(void)
 {
     /* Init flash */
