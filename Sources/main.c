@@ -68,8 +68,6 @@ int main(void)
     BSP_init();
     BOOTLOADER_DEBUG_Init();
 
-    CRC_HAL_Init();
-
   /* Write your code here */
   /* For example: for(;;) { } */
     for(;;)
