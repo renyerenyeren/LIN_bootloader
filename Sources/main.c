@@ -35,17 +35,17 @@
 /* User includes (#include below this line is not maintained by Processor Expert) */
  void BSP_init()
  {
-	// 1. 初始化时钟
+	// 1. ?????
 	CLOCK_SYS_Init(g_clockManConfigsArr, CLOCK_MANAGER_CONFIG_CNT, g_clockManCallbacksArr, CLOCK_MANAGER_CALLBACK_CNT);
 	CLOCK_SYS_UpdateConfiguration(0U, CLOCK_MANAGER_POLICY_AGREEMENT);
 
-	// 2. 初始化所有引脚
+	// 2. ???????
 	PINS_DRV_Init(NUM_OF_CONFIGURED_PINS, g_pin_mux_InitConfigArr);
 
-	// 3. 初始化crc控制器
+	// 3. ???crc???
 	CRC_HAL_Init();
 
-	// 4. 初始化 flash 控制器
+	// 4. ??? flash ???
 	InitFlash();
  }
 

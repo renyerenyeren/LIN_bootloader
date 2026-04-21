@@ -208,6 +208,23 @@ Module "Flash1"    (component flash)
    - Flash1_FLASH_DRV_ForceDoubleBitFaultDetectCmd -Force Double Bit Fault Detect.
    - Flash1_FLASH_DRV_GetDefaultConfig -Get default flash user configuration.
 
+Module "watchdog1" (component wdog)
+   - watchdog1_WDOG_DRV_Init -Initializes the WDOG driver.
+   - watchdog1_WDOG_DRV_Deinit -De-initializes the WDOG driver.
+   - watchdog1_WDOG_DRV_GetConfig -Gets the current configuration of the WDOG.
+   - watchdog1_WDOG_DRV_GetDefaultConfig -Gets default configuration of the WDOG.
+   - watchdog1_WDOG_DRV_SetInt -Enables/Disables the WDOG timeout interrupt and sets a function to be called when a timeout 
+                interrupt is received, before reset.
+   - watchdog1_WDOG_DRV_ClearIntFlag -Clear interrupt flag of the WDOG.
+   - watchdog1_WDOG_DRV_Trigger -Refreshes the WDOG counter.
+   - watchdog1_WDOG_DRV_GetCounter -Gets the value of the WDOG counter.
+   - watchdog1_WDOG_DRV_SetWindow -Set window mode and window value of the WDOG.
+   - watchdog1_WDOG_DRV_SetMode -Sets the mode operation of the WDOG.
+   - watchdog1_WDOG_DRV_SetTimeout -Sets the value of the WDOG timeout.
+   - watchdog1_WDOG_DRV_SetTestMode -This function changes the test mode of the WDOG. If the WDOG is tested in mode, software 
+                should set this field to 0x01U in order to indicate that the WDOG is functioning normally.
+   - watchdog1_WDOG_DRV_GetTestMode -This function verifies the test mode of the WDOG.
+
 Module "Cpu"       (component S32K144_100)
    - Cpu_SystemInit -This function disables the watchdog, enables FPU and the power mode protection. SystemInit is called from 
                 startup_device file.
