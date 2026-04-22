@@ -141,81 +141,161 @@ static int32_t w[44];
 //******************************** Functions ********************************//
 
 /**
- * @brief 获取字节高4位
+ * @brief   AES-128 加密主函数（ECB 模式）
+ * @param   p       输入明文字符串
+ * @param   plen    明文长度（字节），必须为 16 的倍数
+ * @param   key     128 位密钥（16 字节）
+ * @param   cipher  输出密文字符串缓冲区（长度不小于 plen）
+ * @return  void
+ */
+void aes(int8_t *p, int32_t plen, int8_t *key, int8_t * cipher)
+{
+    int32_t pArray[4][4];
+    int32_t i, k;
+    int32_t keyLen = 16;
+
+    //1. 参数有效性校验
+    if(0 == plen || plen % 16 != 0) return;
+    if (!checkKeyLen(keyLen)) return;
+
+    //2. 密钥扩展
+    extendKey(key);
+
+    //3. 按 16 字节分组进行加密处理
+    for (k = 0; k < plen; k += 16) 
+    {
+        //3.1 将当前 16 字节明文转换为 4x4 状态矩阵（按列填充）
+        convertToIntArray(p + k, pArray);
+        
+        //3.2 初始轮密钥加（第 0 轮）
+        addRoundKey(pArray, 0);
+
+        //3.3 执行前 9 轮加密变换
+        for (i = 1; i < 10; i++) 
+        {
+            subBytes(pArray);      //3.3.1 字节代换
+            shiftRows(pArray);     //3.3.2 行移位
+            mixColumns(pArray);    //3.3.3 列混合
+            addRoundKey(pArray, i);//3.3.4 轮密钥加
+        }
+
+        //3.4 执行最后一轮加密变换（无列混合）
+        subBytes(pArray);
+        shiftRows(pArray);
+        addRoundKey(pArray, 10);
+
+        //3.5 将加密后的状态矩阵转换回字符串并存入输出缓冲区
+        convertArrayToStr(pArray, cipher + k);
+	}
+}
+
+/**
+ * @brief   获取 32 位整数低 8 位中的高 4 位
+ * @param   num  输入的整数值（仅低 8 位有效）
+ * @return  高 4 位的值（0x00 ~ 0x0F）
  */
 static int32_t getLeft4Bit(int32_t num)
 {
+    //1. 掩码提取高 4 位 (bits 7~4)
     int32_t temp = num & 0x000000f0;
+    //2. 右移 4 位得到实际值
     return temp >> 4;
 }
 
 /**
- * @brief 获取字节低4位
+ * @brief   获取 32 位整数低 8 位中的低 4 位
+ * @param   num  输入的整数值（仅低 8 位有效）
+ * @return  低 4 位的值（0x00 ~ 0x0F）
  */
 static int32_t getRight4Bit(int32_t num)
 {
+    //1. 直接掩码提取低 4 位 (bits 3~0)
     return num & 0x0000000f;
 }
 
 /**
- * @brief 从S盒中查表取值
+ * @brief   根据索引从 AES S 盒中查表取值
+ * @param   index  S 盒索引（0x00 ~ 0xFF）
+ * @return  S 盒替换后的值
  */
 static int32_t getNumFromSBox(int32_t index)
 {
+    //1. 分解索引为行号（高 4 位）和列号（低 4 位）
     int32_t row = getLeft4Bit(index);
     int32_t col = getRight4Bit(index);
+    //2. 返回 S 盒对应位置的数值
     return AES_S_BOX[row][col];
 }
 
 /**
- * @brief 从逆S盒中查表取值
+ * @brief   根据索引从 AES 逆 S 盒中查表取值
+ * @param   index  逆 S 盒索引（0x00 ~ 0xFF）
+ * @return  逆 S 盒替换后的值
  */
 static int32_t getNumFromInvSBox(int32_t index)
 {
+    //1. 分解索引为行号和列号
     int32_t row = getLeft4Bit(index);
     int32_t col = getRight4Bit(index);
+    //2. 返回逆 S 盒对应位置的数值
     return AES_INV_S_BOX[row][col];
 }
 
 /**
- * @brief 字符转无符号整数
+ * @brief   将带符号字符转换为无符号整数（0 ~ 255）
+ * @param   c  输入字符
+ * @return  无符号整数值
  */
 static int32_t getIntFromChar(int8_t c)
 {
+    //1. 强制类型转换并屏蔽高位，确保结果为无符号字节值
     int32_t ret = (int32_t)c;
     return ret & 0x000000ff;
 }
 
 /**
- * @brief 将字符串转为4x4状态矩阵，按列填充
+ * @brief   将 16 字节字符串转换为 4x4 状态矩阵（按列填充）
+ * @param   str  输入 16 字节字符串
+ * @param   pa   输出 4x4 状态矩阵，pa[列][行]
+ * @return  void
  */
 static void convertToIntArray(int8_t *str, int32_t pa[4][4])
 {
     int32_t i, j;
 
+    //1. 遍历 4 列
     for(i=0; i<4; i++)
+        //1.1 遍历每列的 4 行，将对应位置的字符转换为整数填入矩阵
         for(j=0; j<4; j++)
             pa[j][i] = getIntFromChar(str[i*4+j]);
 }
 
 /**
- * @brief 从字符串中取一个字(4字节)
+ * @brief   从字符串中读取 4 字节并组合为一个 32 位字（大端序）
+ * @param   str  输入字符串指针（至少包含 4 字节）
+ * @return  组合后的 32 位字
  */
 static int32_t getWordFromStr(int8_t *str)
 {
     int32_t one, two, three, four;
+    //1. 依次取出 4 个字节并移位到对应位置
     one = getIntFromChar(str[0]) << 24;
     two = getIntFromChar(str[1]) << 16;
     three = getIntFromChar(str[2]) << 8;
     four = getIntFromChar(str[3]);
+    //2. 按位或组合成一个字
     return one | two | three | four;
 }
 
 /**
- * @brief 将一个字拆分为4字节数组
+ * @brief   将一个 32 位字拆分为 4 个字节（大端序）
+ * @param   num    输入 32 位字
+ * @param   array  输出长度为 4 的字节数组（array[0] 为最高字节）
+ * @return  void
  */
 static void splitIntToArray(int32_t num, int32_t array[4])
 {
+    //1. 通过移位和掩码依次提取各字节
 	array[0] = (num >> 24) & 0xFF;
 	array[1] = (num >> 16) & 0xFF;
 	array[2] = (num >> 8) & 0xFF;
@@ -223,13 +303,20 @@ static void splitIntToArray(int32_t num, int32_t array[4])
 }
 
 /**
- * @brief 4字节数组循环左移
+ * @brief   对长度为 4 的字节数组进行循环左移
+ * @param   array  输入/输出字节数组
+ * @param   step   左移步数（自动对 4 取模）
+ * @return  void
  */
 static void leftLoop4int(int32_t array[4], int32_t step)
 {
+    //1. 计算实际左移步数
     step %= 4;
+    
+    //2. 根据步数执行相应移位操作
     if(1 == step) 
     {
+        //2.1 左移 1 步：保存首元素，其余依次前移，尾元素置为首元素
         int32_t tmp = array[0];
         array[0] = array[1];
         array[1] = array[2];
@@ -238,6 +325,7 @@ static void leftLoop4int(int32_t array[4], int32_t step)
     }
     else if(2 == step) 
     {
+        //2.2 左移 2 步：交换前后两半
         int32_t tmp0 = array[0];
         int32_t tmp1 = array[1];
         array[0] = array[2];
@@ -247,22 +335,31 @@ static void leftLoop4int(int32_t array[4], int32_t step)
     } 
     else if(3 == step)
     {
+        //2.3 左移 3 步等价于右移 1 步
         int32_t tmp = array[3];
         array[3] = array[2];
         array[2] = array[1];
         array[1] = array[0];
         array[0] = tmp;
     }
+    //2.4 step == 0 时不作处理
 }
 
 /**
- * @brief 4字节数组循环右移
+ * @brief   对长度为 4 的字节数组进行循环右移
+ * @param   array  输入/输出字节数组
+ * @param   step   右移步数（自动对 4 取模）
+ * @return  void
  */
 static void rightLoop4int(int32_t array[4], int32_t step)
 {
+    //1. 计算实际右移步数
     step %= 4;
+    
+    //2. 根据步数执行相应移位操作
     if(1 == step)
     {
+        //2.1 右移 1 步：保存尾元素，其余依次后移，首元素置为尾元素
         int32_t temp = array[3];
         array[3] = array[2];
         array[2] = array[1];
@@ -271,6 +368,7 @@ static void rightLoop4int(int32_t array[4], int32_t step)
     }
     else if(2 == step)
     {
+        //2.2 右移 2 步：交换前后两半
         int32_t temp0 = array[3];
         int32_t temp1 = array[2];
         array[3] = array[1];
@@ -280,28 +378,37 @@ static void rightLoop4int(int32_t array[4], int32_t step)
     }
     else if(3 == step) 
     {
+        //2.3 右移 3 步等价于左移 1 步
         int32_t temp = array[0];
         array[0] = array[1];
         array[1] = array[2];
         array[2] = array[3];
         array[3] = temp;
     }
+    //2.4 step == 0 时不作处理
 }
 
 /**
- * @brief 4字节数组合并为一个字
+ * @brief   将长度为 4 的字节数组合并为一个 32 位字（大端序）
+ * @param   array  输入字节数组（array[0] 为最高字节）
+ * @return  组合后的 32 位字
  */
 static int32_t mergeArrayToInt(int32_t array[4])
 {
+    //1. 将各字节移位到对应位置
     int32_t one = array[0] << 24;
 	int32_t two = array[1] << 16;
 	int32_t three = array[2] << 8;
 	int32_t four = array[3];
+	//2. 按位或组合
 	return one | two | three | four;
 }
 
 /**
- * @brief 密钥扩展T函数
+ * @brief   AES 密钥扩展中的 T 函数（字循环 + S 盒替换 + 轮常量异或）
+ * @param   num   输入的 32 位字
+ * @param   round 当前轮数（用于选择轮常量）
+ * @return  处理后的 32 位字
  */
 static int32_t T(int32_t num, int32_t round)
 {
@@ -309,52 +416,73 @@ static int32_t T(int32_t num, int32_t round)
     int32_t i;
     int32_t ret;
 
+    //1. 将输入字拆分为 4 个字节
     splitIntToArray(num, numArray);
+    
+    //2. 字节循环左移 1 步
 	leftLoop4int(numArray, 1);
 
+    //3. 对每个字节进行 S 盒替换
 	for (i = 0; i < 4; i++)
 		numArray[i] = getNumFromSBox(numArray[i]);
 
+    //4. 将替换后的字节合并回一个字
 	ret = mergeArrayToInt(numArray);
+	
+	//5. 与对应轮的轮常量 Rcon[round] 异或后返回
 	return ret ^ Rcon[round];
 }
 
 /**
- * @brief AES 密钥扩展
+ * @brief   AES-128 密钥扩展算法，生成 44 个字的轮密钥
+ * @param   key  输入的 16 字节原始密钥
+ * @return  void
+ * @note    结果存储在全局数组 w[44] 中
  */
 static void extendKey(int8_t *key)
 {
 	int32_t i;
 	int32_t j = 0;
 
+	//1. 将原始密钥的前 16 字节转换为 4 个字，作为初始轮密钥
 	for (i = 0; i < 4; i++)
 		w[i] = getWordFromStr(key + i * 4);
 
+	//2. 生成后续 40 个字（第 4 到第 43 字）
 	for (i = 4; i < 44; i++) 
     {
 		if (i % 4 == 0) 
         {
+            //2.1 若 i 是 4 的倍数，使用 T 函数处理前一个字
 			w[i] = w[i - 4] ^ T(w[i - 1], j);
-			j++;
+			j++;  //2.2 轮常量索引递增
 		} 
         else 
         {
+            //2.3 否则直接与前一个字异或
 			w[i] = w[i - 4] ^ w[i - 1];
 		}
 	}
 }
 
 /**
- * @brief 轮密钥加
+ * @brief   轮密钥加变换：将状态矩阵与对应轮的轮密钥逐字节异或
+ * @param   array  输入/输出 4x4 状态矩阵
+ * @param   round  当前轮数（0 ~ 10）
+ * @return  void
  */
 static void addRoundKey(int32_t array[4][4], int32_t round)
 {
     int32_t i, j;
     int32_t warray[4];
 
+    //1. 遍历状态矩阵的每一列
     for(i = 0; i <4; i++)
     {
+        //1.1 获取当前轮密钥中对应列的字，并拆分为 4 个字节
         splitIntToArray(w[round * 4 + i], warray);
+        
+        //1.2 逐行异或到状态矩阵当前列的元素上
         for(j = 0; j < 4; j++)
         {
             array[j][i] ^= warray[j];
@@ -363,24 +491,30 @@ static void addRoundKey(int32_t array[4][4], int32_t round)
 }
 
 /**
- * @brief 字节代换
+ * @brief   字节代换变换：使用 S 盒对状态矩阵每个字节进行替换
+ * @param   array  输入/输出 4x4 状态矩阵
+ * @return  void
  */
 static void subBytes(int32_t array[4][4])
 {
     int32_t i, j;
+    //1. 遍历矩阵所有位置，用 S 盒查表替换
     for(i = 0; i <4; i++)
         for(j = 0; j<4; j++)
             array[i][j] = getNumFromSBox(array[i][j]);
 }
 
 /**
- * @brief 行移位
+ * @brief   行移位变换：对状态矩阵的第 2、3、4 行分别循环左移 1、2、3 字节
+ * @param   array  输入/输出 4x4 状态矩阵
+ * @return  void
  */
 static void shiftRows(int32_t array[4][4])
 {
     int32_t rowTwo[4], rowThree[4], rowFour[4];
     int32_t i;
 
+    //1. 提取第 2、3、4 行数据到临时数组
     for(i = 0; i < 4; i++)
     {
         rowTwo[i] = array[1][i];
@@ -388,16 +522,201 @@ static void shiftRows(int32_t array[4][4])
         rowFour[i] = array[3][i];
     }
 
-    leftLoop4int(rowTwo, 1);
-	leftLoop4int(rowThree, 2);
-	leftLoop4int(rowFour, 3);
+    //2. 对各行执行循环左移
+    leftLoop4int(rowTwo, 1);   //2.1 第 2 行左移 1
+	leftLoop4int(rowThree, 2); //2.2 第 3 行左移 2
+	leftLoop4int(rowFour, 3);  //2.3 第 4 行左移 3
 
+    //3. 将移位后的数据写回状态矩阵
 	for (i = 0; i < 4; i++) 
     {
 		array[1][i] = rowTwo[i];
 		array[2][i] = rowThree[i];
 		array[3][i] = rowFour[i];
 	}
+}
+
+/**
+ * @brief   GF(2^8) 上的乘 2 运算（x 倍乘）
+ * @param   s  输入字节值（0x00 ~ 0xFF）
+ * @return  乘 2 后的结果
+ */
+static int32_t GFMul2(int32_t s) 
+{
+    //1. 左移 1 位实现乘 2
+	int32_t result = s << 1;
+	
+	//2. 若结果溢出（第 8 位为 1），则模不可约多项式 0x11B (即异或 0x1B)
+	if ((result & 0x100) != 0) 
+    {
+		result &= 0xFF;
+		result ^= 0x1b;
+	}
+	return result;
+}
+
+/**
+ * @brief   GF(2^8) 上的乘 3 运算
+ * @param   s  输入字节值
+ * @return  乘 3 后的结果
+ */
+static int32_t GFMul3(int32_t s) 
+{
+    //1. 利用乘 2 结果异或自身实现乘 3 (2*s ^ s)
+	return GFMul2(s) ^ s;
+}
+
+/**
+ * @brief   GF(2^8) 上的乘 4 运算
+ * @param   s  输入字节值
+ * @return  乘 4 后的结果
+ */
+static int32_t GFMul4(int32_t s) 
+{
+    //1. 连续两次乘 2
+	return GFMul2(GFMul2(s));
+}
+
+/**
+ * @brief   GF(2^8) 上的乘 8 运算
+ * @param   s  输入字节值
+ * @return  乘 8 后的结果
+ */
+static int32_t GFMul8(int32_t s) 
+{
+    //1. 先乘 4 再乘 2
+	return GFMul2(GFMul4(s));
+}
+
+/**
+ * @brief   GF(2^8) 上的乘 9 运算
+ * @param   s  输入字节值
+ * @return  乘 9 后的结果
+ */
+static int32_t GFMul9(int32_t s) 
+{
+    //1. 8*s ^ s
+	return GFMul8(s) ^ s;
+}
+
+/**
+ * @brief   GF(2^8) 上的乘 11 (0x0B) 运算
+ * @param   s  输入字节值
+ * @return  乘 11 后的结果
+ */
+static int32_t GFMul11(int32_t s) 
+{
+    //1. (8*s ^ s) ^ 2*s
+	return GFMul9(s) ^ GFMul2(s);
+}
+
+/**
+ * @brief   GF(2^8) 上的乘 12 (0x0C) 运算
+ * @param   s  输入字节值
+ * @return  乘 12 后的结果
+ */
+static int32_t GFMul12(int32_t s) 
+{
+    //1. 8*s ^ 4*s
+	return GFMul8(s) ^ GFMul4(s);
+}
+
+/**
+ * @brief   GF(2^8) 上的乘 13 (0x0D) 运算
+ * @param   s  输入字节值
+ * @return  乘 13 后的结果
+ */
+static int32_t GFMul13(int32_t s) 
+{
+    //1. 12*s ^ s
+	return GFMul12(s) ^ s;
+}
+
+/**
+ * @brief   GF(2^8) 上的乘 14 (0x0E) 运算
+ * @param   s  输入字节值
+ * @return  乘 14 后的结果
+ */
+static int32_t GFMul14(int32_t s) 
+{
+    //1. 12*s ^ 2*s
+	return GFMul12(s) ^ GFMul2(s);
+}
+
+/**
+ * @brief   GF(2^8) 上的通用乘法（支持列混合中使用的固定系数）
+ * @param   n  乘数系数（1, 2, 3, 0x9, 0xB, 0xD, 0xE）
+ * @param   s  被乘数字节值
+ * @return  乘法结果
+ */
+static int32_t GFMul(int32_t n, int32_t s) 
+{
+    //1. 根据系数 n 分发到对应的具体乘法函数
+	switch (n) 
+    {
+		case 1:   return s;
+		case 2:   return GFMul2(s);
+		case 3:   return GFMul3(s);
+		case 0x9: return GFMul9(s);
+		case 0xb: return GFMul11(s);
+		case 0xd: return GFMul13(s);
+		case 0xe: return GFMul14(s);
+		default:  return 0;
+	}
+}
+
+/**
+ * @brief   列混合变换：将状态矩阵每一列与固定多项式在 GF(2^8) 上相乘
+ * @param   array  输入/输出 4x4 状态矩阵
+ * @return  void
+ */
+static void mixColumns(int32_t array[4][4])
+{
+    int32_t tempArray[4][4];
+	int32_t i, j;
+
+	//1. 备份原始状态矩阵
+	for (i = 0; i < 4; i++)
+		for (j = 0; j < 4; j++)
+			tempArray[i][j] = array[i][j];
+
+	//2. 执行列混合运算
+	for (i = 0; i < 4; i++)
+		for (j = 0; j < 4; j++) 
+        {
+            //2.1 矩阵乘法：新矩阵第 i 行第 j 列 = colM[i][0]*tempArray[0][j] + ... + colM[i][3]*tempArray[3][j]
+			array[i][j] = GFMul(colM[i][0], tempArray[0][j])
+						^ GFMul(colM[i][1], tempArray[1][j])
+						^ GFMul(colM[i][2], tempArray[2][j])
+						^ GFMul(colM[i][3], tempArray[3][j]);
+		}
+}
+
+/**
+ * @brief   将 4x4 状态矩阵转换回 16 字节字符串（按列读取）
+ * @param   array  输入 4x4 状态矩阵
+ * @param   str    输出字符串缓冲区（至少 16 字节）
+ * @return  void
+ */
+static void convertArrayToStr(int32_t array[4][4], int8_t *str)
+{
+    int32_t i, j;
+    //1. 按列优先顺序将矩阵元素转换为字符并存入输出缓冲区
+	for (i = 0; i < 4; i++)
+		for (j = 0; j < 4; j++)
+			*str++ = (int8_t)array[j][i];
+}
+
+/**
+ * @brief   检查密钥长度是否为 AES-128 所需的 16 字节
+ * @param   len  密钥长度
+ * @return  1   长度正确（16 字节）
+ * @return  0   长度错误
+ */
+static int32_t checkKeyLen(int32_t len)
+{
+    //1. 判定长度是否为 16
+    return (16 == len) ? 1 : 0;
 }
 
 #endif
