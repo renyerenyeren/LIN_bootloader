@@ -1,0 +1,13 @@
+/*
+ * UDS_alg_hal.h
+ *
+ *  Created on: 2026年4月22日
+ *      Author: redmiX
+ */
+
+#ifndef S32K144_LIN_HAL_UDS_ALGORITHM_HAL_INC_UDS_ALG_HAL_H_
+#define S32K144_LIN_HAL_UDS_ALGORITHM_HAL_INC_UDS_ALG_HAL_H_
+
+
+
+#endif /* S32K144_LIN_HAL_UDS_ALGORITHM_HAL_INC_UDS_ALG_HAL_H_ */
