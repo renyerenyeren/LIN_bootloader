@@ -67,23 +67,23 @@ static tFlashOptInfo *g_pstFlashOptInfo = NULL;
 
 /**
  * @brief   初始化 Flash 硬件驱动配置
- * @note    该函数应在任何 Flash 擦写操作前调用。
- *          调用底层 Flash 驱动初始化函数，将用户默认配置（Flash_InitConfig0）
+ * @details 调用底层 Flash 驱动初始化函数，将用户默认配置（Flash_InitConfig0）
  *          填充到运行时配置结构体 flashSSDConfig 中，完成 PFlash/DFlash 基址、
  *          大小及分区信息的设置。
+ * @note    该函数应在任何 Flash 擦写操作前调用。
+ * @return  void
  */
 void InitFlash(void)
 {
-    /* Init flash */
-	FLASH_DRV_Init(&Flash_InitConfig0, &flashSSDConfig);
-
+    //1. 调用底层驱动初始化函数
+    FLASH_DRV_Init(&Flash_InitConfig0, &flashSSDConfig);
 }
 
 /**
  * @brief   注册 Flash 操作函数指针，供上层调用
- * @param   o_pFlashOperateAPI 指向操作结构体的指针，用于填充函数地址
- * @return  true  注册成功（指针非空）
- * @return  false 注册失败（指针为空）
+ * @param   o_pFlashOperateAPI  指向操作结构体的指针，用于填充函数地址
+ * @return  true   注册成功（指针非空）
+ * @return  false  注册失败（指针为空）
  */
 bool FLASH_HAL_RegisterFlashAPI(flash_operate_t *o_pFlashOperateAPI)
 {
@@ -109,6 +109,7 @@ bool FLASH_HAL_RegisterFlashAPI(flash_operate_t *o_pFlashOperateAPI)
  *          是基于编译期固定偏移（0x410）生成的，需要根据实际加载地址修正偏移。
  *          此函数从 flash_hal_Cfg 获取驱动在 SRAM 中的起始地址，遍历结构体每个指针，
  *          减去硬编码偏移再加上实际起始地址，最后将全局指针指向该结构体。
+ * @return  void
  */
 static void InitFlashAPI(void)
 {
@@ -116,23 +117,24 @@ static void InitFlashAPI(void)
     uint32_t flashDriverStartAdd = 0;
     uint32_t flashDriverEndAdd = 0;
 
-    /* 从配置模块获取 Flash 驱动在 SRAM 中的地址范围 */
+    //1. 从配置模块获取 Flash 驱动在 SRAM 中的地址范围
     FLASH_HAL_GetFlashDriverInfo(&flashDriverStartAdd, &flashDriverEndAdd);
 
-    /* 将起始地址视为 tFlashOptInfo 结构体的首地址 */
+    //2. 将起始地址视为 tFlashOptInfo 结构体的首地址
     tmp = (uint32_t *)flashDriverStartAdd;
 
-    /* 遍历结构体内的所有成员（每个成员为 4 字节函数指针） */
+    //3. 遍历结构体内的所有成员（每个成员为 4 字节函数指针）
     for (int i = 0; i < sizeof(tFlashOptInfo) / 4; i++)
     {
-        tmp[i] -= 0x410;                        /* 减去编译期固定偏移 */
-        tmp[i] += (uint32_t)flashDriverStartAdd; /* 加上实际加载基址 */
+        //3.1 减去编译期固定偏移，加上实际加载基址
+        tmp[i] -= 0x410;
+        tmp[i] += (uint32_t)flashDriverStartAdd;
     }
 
-    /* 重定位完成，保存全局函数表指针 */
+    //4. 重定位完成，保存全局函数表指针
     g_pstFlashOptInfo = (tFlashOptInfo *)flashDriverStartAdd;
 
-    /* 可选：禁用缓存以确保 Flash 操作立即生效（设备相关） */
+    //5. 可选：禁用缓存以确保 Flash 操作立即生效（设备相关）
 #ifdef S32K144_SERIES
     //MSCM->OCMDR[0u] |= MSCM_OCMDR_OCM1(0xFu);
     //MSCM->OCMDR[1u] |= MSCM_OCMDR_OCM1(0xFu);
@@ -142,13 +144,13 @@ static void InitFlashAPI(void)
 
 /**
  * @brief   Flash HAL 层初始化
- * @return  true  初始化成功
- * @return  false 初始化失败
+ * @return  true   初始化成功
+ * @return  false  初始化失败
  */
 static bool FLASH_HAL_Init(void)
 {
 #ifndef USE_FLASH_DRIVER
-    /* 若未使用静态链接驱动，则执行动态重定位 */
+    //1. 若未使用静态链接驱动，则执行动态重定位
     InitFlashAPI();
 #endif
 
@@ -170,22 +172,27 @@ static bool FLASH_HAL_Deinit(void)
  * @brief   擦除指定数量的扇区
  * @param   i_startAddr       起始物理地址（必须按扇区对齐）
  * @param   i_noEraseSectors  需要擦除的扇区个数
- * @return  true  擦除成功
- * @return  false 擦除失败（地址未对齐、越界或 Flash 控制器错误）
+ * @return  true   擦除成功
+ * @return  false  擦除失败（地址未对齐、越界或 Flash 控制器错误）
  */
 static bool FLASH_HAL_EraseSector(const uint32_t i_startAddr,
                                   const uint32_t i_noEraseSectors)
 {
+    //1. 检查全局函数表指针是否有效
     if (g_pstFlashOptInfo == NULL)
     {
         return false;
     }
 
+    //2. 计算擦除总长度（扇区大小 × 扇区数量）
     uint32_t sectorLength = FLASH_HAL_Get1SectorBytes();
     uint32_t length       = i_noEraseSectors * sectorLength;
 
+    //3. 调用底层擦除函数
     status_t ret = g_pstFlashOptInfo->FLASH_EraseSector(&flashSSDConfig,
                         i_startAddr, length);
+    
+    //4. 返回操作结果
     return (ret == STATUS_SUCCESS) ? true : false;
 }
 
@@ -197,13 +204,14 @@ static bool FLASH_HAL_EraseSector(const uint32_t i_startAddr,
  * @param   i_startAddr  目标起始物理地址
  * @param   i_dataLen    待写入数据长度（字节）
  * @param   i_pDataBuf   源数据缓冲区指针
- * @return  true  写入并校验成功
- * @return  false 写入或校验失败
+ * @return  true   写入并校验成功
+ * @return  false  写入或校验失败
  */
 static bool FLASH_HAL_WriteData(const uint32_t i_startAddr,
                                 const uint32_t i_dataLen,
                                 const uint8_t* i_pDataBuf)
 {
+    //1. 检查全局函数表指针是否有效
     if (g_pstFlashOptInfo == NULL)
     {
         return false;
@@ -216,16 +224,23 @@ static bool FLASH_HAL_WriteData(const uint32_t i_startAddr,
     uint8_t  padBuf[phraseSize];
     uint32_t alignedLen = 0U;
 
+    //2. 初始化填充缓冲区为 0xFF
     memset(padBuf, 0xFF, phraseSize);
+    
+    //3. 关闭全局中断，防止写入过程被打断
     DisableAllInterrupts();
 
+    //4. 判断数据长度是否为 8 字节对齐
     if (i_dataLen & (phraseSize - 1U))
     {
-        /* 长度未对齐 */
+        //4.1 长度未对齐处理
         if (i_dataLen > phraseSize)
         {
+            //4.1.1 先写入对齐部分（向下取整到 8 的倍数）
             alignedLen = i_dataLen - (i_dataLen & (phraseSize - 1U));
             ret = g_pstFlashOptInfo->FLASH_Program(&flashSSDConfig, i_startAddr, alignedLen, i_pDataBuf);
+            
+            //4.1.2 对齐部分写入校验
             if (ret == STATUS_SUCCESS)
             {
                 ret = g_pstFlashOptInfo->FLASH_ProgramCheck(&flashSSDConfig, i_startAddr, alignedLen,
@@ -234,16 +249,23 @@ static bool FLASH_HAL_WriteData(const uint32_t i_startAddr,
             retState = (ret == STATUS_SUCCESS);
         }
 
+        //4.2 处理尾部剩余字节（或整个数据长度小于 8 字节的情况）
         if (retState || (i_dataLen <= phraseSize))
         {
+            //4.2.1 确定剩余数据的起始偏移和长度
             uint32_t remStart = (i_dataLen > phraseSize) ? alignedLen : 0U;
             uint32_t remLen   = i_dataLen - remStart;
+            
+            //4.2.2 将剩余数据拷贝到填充缓冲区
             for (uint32_t i = 0U; i < remLen; i++)
             {
                 padBuf[i] = i_pDataBuf[remStart + i];
             }
 
+            //4.2.3 写入填充后的 8 字节数据
             ret = g_pstFlashOptInfo->FLASH_Program(&flashSSDConfig, i_startAddr + remStart, phraseSize, padBuf);
+            
+            //4.2.4 写入校验
             if (ret == STATUS_SUCCESS)
             {
                 ret = g_pstFlashOptInfo->FLASH_ProgramCheck(&flashSSDConfig, i_startAddr + remStart, phraseSize,
@@ -254,8 +276,10 @@ static bool FLASH_HAL_WriteData(const uint32_t i_startAddr,
     }
     else
     {
-        /* 长度已对齐 */
+        //4.3 长度已对齐，直接写入全部数据
         ret = g_pstFlashOptInfo->FLASH_Program(&flashSSDConfig, i_startAddr, i_dataLen, i_pDataBuf);
+        
+        //4.4 写入校验
         if (ret == STATUS_SUCCESS)
         {
             ret = g_pstFlashOptInfo->FLASH_ProgramCheck(&flashSSDConfig, i_startAddr, i_dataLen,
@@ -264,6 +288,7 @@ static bool FLASH_HAL_WriteData(const uint32_t i_startAddr,
         retState = (ret == STATUS_SUCCESS);
     }
 
+    //5. 恢复全局中断
     EnableAllInterrupts();
     return retState;
 }
@@ -279,6 +304,7 @@ static bool FLASH_HAL_ReadData(const uint32_t i_startAddr,
                                const uint32_t i_readLen,
                                uint8_t* o_pDataBuf)
 {
+    //1. 逐字节从绝对地址读取数据
     for (uint32_t i = 0U; i < i_readLen; i++)
     {
         o_pDataBuf[i] = *((uint8_t *)i_startAddr + i);
