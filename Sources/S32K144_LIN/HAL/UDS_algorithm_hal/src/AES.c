@@ -190,6 +190,64 @@ void aes(int8_t *p, int32_t plen, int8_t *key, int8_t * cipher)
 }
 
 /**
+ * @brief AES解密函数（ECB模式）
+ * @param c          密文数据指针（输入）
+ * @param clen       密文长度（字节），必须是16的倍数
+ * @param key        原始密钥指针（输入，长度keylen=16字节）
+ * @param pPlainText 明文缓冲区指针（输出，长度至少等于clen）
+ * @note 依赖全局扩展密钥数组w[]和以下辅助函数：
+ *       checkKeyLen(), extendKey(), convertToIntArray(), addRoundKey(),
+ *       deSubBytes(), deShiftRows(), deMixColumns(), getArrayFrom4W(),
+ *       addRoundTowArray(), convertArrayToStr()
+ */
+void deAes(int8_t *c, int32_t clen, int8_t *key, int8_t *pPlainText) 
+{
+    int32_t keylen = 16;          // 固定密钥长度128位
+    int32_t k, i;
+    int32_t cArray[4][4];         // 存储一个密文块的4x4状态矩阵
+    int32_t wArray[4][4];         // 存储临时轮密钥矩阵
+
+    // 1. 输入合法性检查
+    if (clen == 0 || clen % 16 != 0) return;
+    if (!checkKeyLen(keylen)) return;
+
+    // 2. 根据原始密钥生成全部轮密钥（扩展密钥），结果存入全局数组w[]
+    extendKey(key);
+
+    // 3. 按16字节块循环解密
+    for (k = 0; k < clen; k += 16) 
+    {
+        // 3.1 将当前密文块（16字节）转换为4x4状态矩阵（列优先）
+        convertToIntArray(c + k, cArray);
+
+        // 3.2 初始轮密钥加（第10轮密钥，因为解密从最后一轮开始）
+        addRoundKey(cArray, 10);
+
+        // 3.3 执行第9轮到第1轮的逆轮变换
+        for (i = 9; i >= 1; i--) 
+        {
+            deSubBytes(cArray);// 3.3.1 逆字节代换
+            deShiftRows(cArray);// 3.3.2 逆行移位
+            deMixColumns(cArray);// 3.3.3 逆列混合
+            getArrayFrom4W(i, wArray);// 3.3.4 获取第i轮的轮密钥（未逆列混合的原始轮密钥）       
+            deMixColumns(wArray);// 3.3.5 对轮密钥进行逆列混合（与加密时的列混合对应）  
+            addRoundTowArray(cArray, wArray);// 3.3.6 轮密钥加（异或）
+        }
+
+        // 3.4 最后一轮（第0轮）变换：没有逆列混合
+        // 3.4.1 逆字节代换
+        deSubBytes(cArray);
+        // 3.4.2 逆行移位
+        deShiftRows(cArray);
+        // 3.4.3 第0轮密钥加
+        addRoundKey(cArray, 0);
+
+        // 3.5 将解密后的状态矩阵转换为字节数组，存入明文缓冲区
+        convertArrayToStr(cArray, pPlainText + k);
+    }
+}
+
+/**
  * @brief   获取 32 位整数低 8 位中的高 4 位
  * @param   num  输入的整数值（仅低 8 位有效）
  * @return  高 4 位的值（0x00 ~ 0x0F）
@@ -717,6 +775,123 @@ static int32_t checkKeyLen(int32_t len)
 {
     //1. 判定长度是否为 16
     return (16 == len) ? 1 : 0;
+}
+
+/**
+ * @brief 逆字节代换（InvSubBytes）：对状态矩阵的每个字节应用逆S盒替换。
+ * @param array 4x4状态矩阵（int32_t类型，实际存储字节值）
+ */
+static void deSubBytes(int32_t array[4][4])
+{
+    int32_t i, j;
+    //1. 遍历状态矩阵的所有行和列
+    for(i = 0; i < 4; i++)
+        for(j = 0; j < 4; j++)
+            //1.1 通过逆S盒查找表将当前字节替换为对应值
+            array[i][j] = getNumFromInvSBox(array[i][j]);
+}
+
+/**
+ * @brief 逆行移位（InvShiftRows）：将状态矩阵的第2、3、4行分别向右循环移动1、2、3字节。
+ * @param array 4x4状态矩阵
+ */
+static void deShiftRows(int32_t array[4][4])
+{
+    int32_t rowTwo[4], rowThree[4], rowFour[4];
+    int32_t i = 0;
+
+    //1. 提取第2、3、4行的原始数据到临时数组
+    for(i = 0; i < 4; i++)
+    {
+        rowTwo[i] = array[1][i];
+        rowThree[i] = array[2][i];
+        rowFour[i] = array[3][i];
+    }
+
+    //2. 对每行执行指定的右循环移位
+    //2.1 第2行右移1位
+    rightLoop4int(rowTwo, 1);
+    //2.2 第3行右移2位
+    rightLoop4int(rowThree, 2);
+    //2.3 第4行右移3位
+    rightLoop4int(rowFour, 3);
+
+    //3. 将移位后的数据写回状态矩阵
+    for(i = 0; i < 4; i++)
+    {
+        array[1][i] = rowTwo[i];
+        array[2][i] = rowThree[i];
+        array[3][i] = rowFour[i];
+    }
+}
+
+/**
+ * @brief 逆列混合（InvMixColumns）：对状态矩阵的每一列进行逆混合变换（基于GF(2^8)乘法）。
+ * @param array 4x4状态矩阵，变换后直接覆盖原矩阵
+ */
+static void deMixColumns(int32_t array[4][4])
+{
+    int32_t tempArray[4][4];
+    int32_t i, j;
+
+    //1. 备份原始状态矩阵到tempArray
+    for (i = 0; i < 4; i++)
+        for (j = 0; j < 4; j++)
+            tempArray[i][j] = array[i][j];
+
+    //2. 对每一列进行逆列混合运算
+    for (i = 0; i < 4; i++)          //2.1 遍历结果矩阵的行
+        for (j = 0; j < 4; j++)      //2.2 遍历结果矩阵的列
+        {
+            //2.3 计算当前字节 = 逆混合矩阵的第i行 与 原始列向量的点积（GF乘法异或和）
+            array[i][j] = GFMul(deColM[i][0], tempArray[0][j])
+                        ^ GFMul(deColM[i][1], tempArray[1][j])
+                        ^ GFMul(deColM[i][2], tempArray[2][j])
+                        ^ GFMul(deColM[i][3], tempArray[3][j]);
+        }
+}
+
+/**
+ * @brief 轮密钥加（AddRoundKey）：将状态矩阵与轮密钥矩阵逐字节异或。
+ * @param aArray 状态矩阵（输入输出，结果直接覆盖）
+ * @param bArray 轮密钥矩阵
+ */
+static void addRoundTowArray(int32_t aArray[4][4], int32_t bArray[4][4])
+{
+    int32_t i, j;
+    //1. 遍历矩阵所有位置
+    for (i = 0; i < 4; i++)
+        for (j = 0; j < 4; j++)
+            //1.1 状态字节与轮密钥字节异或
+            aArray[i][j] ^= bArray[i][j];
+}
+
+/**
+ * @brief 从扩展密钥数组w中提取第i轮的4x4轮密钥矩阵（按列存储）。
+ * @param i 轮索引（0~10）
+ * @param array 输出的4x4矩阵，列优先填充
+ * @note 依赖外部全局数组w（存储所有轮密钥的线性数组）和函数splitIntToArray。
+ */
+static void getArrayFrom4W(int32_t i, int32_t array[4][4])
+{
+    int32_t index = i * 4;           //1. 计算当前轮在w中的起始下标（每轮4个32位字）
+    int32_t colOne[4], colTwo[4], colThree[4], colFour[4];
+    int32_t j;
+
+    //2. 将4个32位字拆分为4个字节数组（每个数组代表一列）
+    splitIntToArray(w[index],     colOne);   //2.1 第0列
+    splitIntToArray(w[index + 1], colTwo);   //2.2 第1列
+    splitIntToArray(w[index + 2], colThree); //2.3 第2列
+    splitIntToArray(w[index + 3], colFour);  //2.4 第3列
+
+    //3. 按列填充输出矩阵（列优先，即array[行][列]）
+    for (j = 0; j < 4; j++) 
+    {
+        array[j][0] = colOne[j];
+        array[j][1] = colTwo[j];
+        array[j][2] = colThree[j];
+        array[j][3] = colFour[j];
+    }
 }
 
 #endif
