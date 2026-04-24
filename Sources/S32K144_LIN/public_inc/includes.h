@@ -9,7 +9,7 @@
 #include "Cpu.h"
 #include "common_types.h"
 #include "toolchain.h"
-//#include "autolibc.h"
+#include "autolibc.h"
 
 /* 用户应用宏配置 */
 #include "user_config.h"
