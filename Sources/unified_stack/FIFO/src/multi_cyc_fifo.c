@@ -159,6 +159,7 @@ void ApplyFifo(tLen i_xApplyFifoLen, tLen i_xFifoId, tErrorCode *o_peApplyStatus
 
     //1.2 计算4字节对齐所需的填充空间（确保控制结构地址对齐）
     cleanFifoLenTmp = (uint32_t)(&gs_ucFifo[TOTAL_BYTES - gs_xCleanFifoLen]) & 0x03u;
+    cleanFifoLenTmp = (4 - cleanFifoLenTmp) & 0x03u;
     
     //1.3 检查剩余空间是否足够（控制结构+数据区+对齐填充）
     if((i_xApplyFifoLen + STRUCT_LEN + cleanFifoLenTmp) > gs_xCleanFifoLen)
@@ -228,7 +229,8 @@ void WriteDataInFifo(tId i_xFifoId,
     }
 
     //1.2 检查写入数据缓冲区非空
-    if(NULL == i_pucWriteDataBuf)
+    if(NULL == i_pucWriteDataBuf ||
+       0    == i_xWriteDatalen)
     {
         *o_peWriteStatus = ERRO_POINTER_NULL;
         return;
