@@ -56,8 +56,8 @@ typedef struct
     bool (*pf_eraser_sector)(const uint32_t i_startAddr, 
                              const uint32_t i_noEraseSectors);
     bool (*pf_program_data) (const uint32_t i_startAddr, 
-                             const uint32_t i_dataLen, 
-                             const uint8_t* i_pDataBuf);
+                             const uint8_t* i_pDataBuf,
+                             const uint32_t i_dataLen);
     bool (*pf_read_data)    (const uint32_t i_startAddr, 
                              const uint32_t i_readLen, 
                              uint8_t* o_pDataBuf);

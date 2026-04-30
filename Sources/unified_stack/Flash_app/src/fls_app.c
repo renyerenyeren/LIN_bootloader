@@ -966,6 +966,24 @@ bool Flash_IsAPPTypeErased(const tAPPType i_erasedAPPType)
 }
 
 /**
+ * @brief 获取校验和步骤
+ * @return 当前校验和步骤
+ */
+static tChecksumStep Flash_GetChecksumStep(void)
+{
+    return gs_eChecksumStep;
+}
+
+/**
+ * @brief 设置校验和步骤
+ * @param i_checksumStep 目标步骤
+ */
+static void Flash_SetChecksumStep(const tChecksumStep i_checksumStep)
+{
+    gs_eChecksumStep = (tChecksumStep)i_checksumStep;
+}
+
+/**
  * @brief 执行 Flash 擦除操作（状态机方式，可分步执行）
  * @param o_pbIsOperateFinsh [out] 输出是否完成本次擦除
  * @return TRUE 当前步骤未出错，FALSE 出错
@@ -1384,7 +1402,7 @@ static bool Flash_DoChecksum(bool *o_pbIsOperateFinsh)
     {
         case START_CHECKSUM:
             //1. 启动软件 CRC 计算
-            CRC_HAL_StartSoftwareCrc(&s_xCountCrc);
+            CRC_HAL_StartCrc(&s_xCountCrc);
             s_calCRCDataLen = 0u;
             Flash_SetChecksumStep(DO_CHECKING_CHECKSUM);
             break;
@@ -1401,7 +1419,7 @@ static bool Flash_DoChecksum(bool *o_pbIsOperateFinsh)
             }
 
             startCalDataAddr = gs_stFlashDownloadInfo.receivedDataStartAddr + s_calCRCDataLen;
-            CRC_HAL_CreatSoftwareCrc((const uint8_t *)startCalDataAddr, calCRCDataLen, &s_xCountCrc);
+            CRC_HAL_UpadataCrc((const uint8_t *)startCalDataAddr, calCRCDataLen, &s_xCountCrc);
 
             s_calCRCDataLen += calCRCDataLen;
             if(s_calCRCDataLen == gs_stFlashDownloadInfo.receivedDataLength)
@@ -1423,7 +1441,7 @@ static bool Flash_DoChecksum(bool *o_pbIsOperateFinsh)
 
         case END_CHECKSUM:
             //3. 结束 CRC 计算，保存结果
-            CRC_HAL_EndSoftwareCrc(&s_xCountCrc);
+            CRC_HAL_EndCrc(&s_xCountCrc);
             Flash_SaveCalculateCRCValue(s_xCountCrc);
             isOperateFinsh = TRUE;
             Flash_SetChecksumStep(START_CHECKSUM);
