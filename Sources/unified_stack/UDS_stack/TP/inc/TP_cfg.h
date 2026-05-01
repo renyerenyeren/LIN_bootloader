@@ -19,10 +19,31 @@ extern "C" {
 //******************************** Defines **********************************//
 /*a signle message buf len*/
 #define MAX_MESSAGE_LEN (64u)
+#define RX_TP_QUEUE_ID ('R')  /*TP RX  FIFO ID*/
+#define TX_TP_QUEUE_ID ('T')  /*TP TX  FIFO ID*/
+
+/*defined FIFO length*/
+#define TX_TP_QUEUE_LEN (50u)  /*UDS send message to  TP max length*/
+#define RX_TP_QUEUE_LEN (150)  /*UDS read message from TP max length*/
 //******************************** Defines **********************************//
 //---------------------------------------------------------------------------//
 //******************************** Typedefs *********************************//
+/*tx message call back*/
+typedef void (*tpfUDSTxMsgCallBack)(uint8_t);
 
+typedef struct
+{
+	uint32_t msgID;                   /*message ID*/
+	uint32_t dataLen;                 /*data length*/
+	tpfUDSTxMsgCallBack pfCallBack; /*call back*/
+}tUDSAndTPExchangeMsgInfo;
+
+typedef enum
+{
+	TX_MSG_SUCCESSFUL = 0u,
+	TX_MSG_FAILD,
+	TX_MSG_TIMEOUT
+}tTxMsgStatus;
 
 typedef struct
 {
