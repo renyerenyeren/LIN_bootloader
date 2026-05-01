@@ -435,10 +435,6 @@ static tN_Result LINTP_DoTransmitCF         (tLINTpMsg * m_stMsgInfo,
 static tN_Result LINTP_DoWaittingTxMsg      (tLINTpMsg * m_stMsgInfo, 
                                              tLINTpWorkStatus *m_peNextStatus);
 
-static void LINTP_DoTransmitSFCallBack      (void);
-static void LINTP_DoTransmitFFCallBack      (void);
-static void LINTP_DoTransmitCFCallBack      (void);
-
 static uint8_t LINTP_SetFrameType           (const tNetWorkFrameType i_eFrameType, 
                                              uint8_t *o_pucFrameType);
 static uint8_t LINTP_CopyAFrameDataInRxFifo (const tUdsId i_xRxCanID, 
@@ -447,8 +443,12 @@ static uint8_t LINTP_CopyAFrameDataInRxFifo (const tUdsId i_xRxCanID,
 static uint8_t LINTP_CopyAFrameFromFifoToBuf(tUdsId *o_pxTxCanID, 
                                              uint8_t *o_pucTxDataLen,
                                              uint8_t *o_pucDataBuf);
-static void LINTP_TxMsgSuccessfulCallBack   (void);
+
 static void LINTP_SetTxMsgStatus            (const tLINTPTxMsgStatus i_eTxMsgStatus);
+static void LINTP_TxMsgSuccessfulCallBack   (void);
+static void LINTP_DoTransmitSFCallBack      (void);
+static void LINTP_DoTransmitFFCallBack      (void);
+static void LINTP_DoTransmitCFCallBack      (void);
 static void LINTP_RegisterTxMsgCallBack     (const tpfNetTxCallBack i_pfNetTxCallBack);
 static void LINTP_DoRegisterTxMsgCallBack   (void);
 //******************************** 函数声明   *********************************//
@@ -657,121 +657,6 @@ void LINTP_MainFun(void)
     //5. 检查并执行发送完成回调
     //   若底层已完成一次发送，且上层注册了回调，则在此处调用
     LINTP_DoRegisterTxMsgCallBack();
-}
-
-/**
- * @brief 将接收到的一帧数据复制到接收 FIFO 中
- *
- * 完成一次从底层收到的单帧或分段帧数据，封装为 tUDSAndTPExchangeMsgInfo 并写入
- * RX_TP_QUEUE_ID 对应的 FIFO，供上层诊断服务读取。
- *
- * @param i_xRxCanID  接收报文 ID（LIN 帧中的标识符）
- * @param i_xRxDataLen 接收到的有效数据长度
- * @param i_pucDataBuf 指向接收数据缓冲区的指针
- * @return TRUE 写入成功，FALSE 写入失败（FIFO 空间不足或操作出错）
- */
-static uint8_t LINTP_CopyAFrameDataInRxFifo(const tUdsId i_xRxCanID, 
-                                          const tLen i_xRxDataLen,
-                                          const uint8_t *i_pucDataBuf)
-{
-    tErrorCode eStatus;
-    tLen xCanWriteLen = 0u;
-    tUDSAndTPExchangeMsgInfo exchangeMsgInfo;
-
-    ASSERT(NULL_PTR == i_pucDataBuf);
-
-    if(0u == i_xRxDataLen)
-    {
-        return FALSE;
-    }
-
-    //1. 检查 FIFO 中可用的写入长度（需容纳消息头 + 数据）
-    GetCanWriteLen(RX_TP_QUEUE_ID, &xCanWriteLen, &eStatus);
-    if((ERRO_NONE != eStatus) || (xCanWriteLen < (i_xRxDataLen + sizeof(tUDSAndTPExchangeMsgInfo))))
-    {
-        return FALSE;
-    }
-
-    exchangeMsgInfo.msgID = i_xRxCanID;
-    exchangeMsgInfo.dataLen = i_xRxDataLen;
-    exchangeMsgInfo.pfCallBack = NULL_PTR;
-
-    //2. 写入消息头（ID + 长度 + 回调指针）
-    WriteDataInFifo(RX_TP_QUEUE_ID, (uint8_t *)&exchangeMsgInfo, sizeof(tUDSAndTPExchangeMsgInfo), &eStatus);
-    if(ERRO_NONE != eStatus)
-    {
-        return FALSE;
-    }
-
-    //3. 写入消息数据
-    WriteDataInFifo(RX_TP_QUEUE_ID, (uint8_t *)i_pucDataBuf, i_xRxDataLen, &eStatus);
-    if(ERRO_NONE != eStatus)
-    {
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-/**
- * @brief 从发送 FIFO 复制一帧待发送数据到本地缓冲区
- *
- * 从 TX_TP_QUEUE_ID FIFO 中读取一条完整的诊断消息（由上层写入），并解析出
- * CAN/LIN ID、数据长度、实际数据和发送完成回调，供 TP 状态机分段发送使用。
- *
- * @param o_pxTxCanID  输出参数，发送报文 ID
- * @param o_pucTxDataLen 输出参数，待发送的应用数据长度
- * @param o_pucDataBuf 输出参数，应用数据缓冲区（调用者保证至少有 MAX_CF_DATA_LEN 空间）
- * @return TRUE 读取成功，FALSE 读取失败（FIFO 空或操作出错）
- */
-static uint8_t LINTP_CopyAFrameFromFifoToBuf(tUdsId *o_pxTxCanID, 
-                                           uint8_t *o_pucTxDataLen,
-                                           uint8_t *o_pucDataBuf)
-{
-    tErrorCode eStatus;
-    tLen xRealReadLen = 0u;
-    tUDSAndTPExchangeMsgInfo exchangeMsgInfo;
-
-    ASSERT(NULL_PTR == o_pxTxCanID);
-    ASSERT(NULL_PTR == o_pucTxDataLen);
-    ASSERT(NULL_PTR == o_pucDataBuf);
-
-    //1. 检查可读取的数据长度（至少需要读取一个消息头）
-    GetCanReadLen(TX_TP_QUEUE_ID, &xRealReadLen, &eStatus);
-    if((ERRO_NONE != eStatus) || (0u == xRealReadLen) || (xRealReadLen < sizeof(tUDSAndTPExchangeMsgInfo)))
-    {
-        return FALSE;
-    }
-
-    //2. 读取消息头
-    ReadDataFromFifo(TX_TP_QUEUE_ID, 
-                     sizeof(tUDSAndTPExchangeMsgInfo), 
-                     (uint8_t *)&exchangeMsgInfo, 
-                     &xRealReadLen, 
-                     &eStatus);
-    if(ERRO_NONE != eStatus || sizeof(tUDSAndTPExchangeMsgInfo) != xRealReadLen)
-    {
-        return FALSE;
-    }
-
-    //3. 读取实际数据
-    ReadDataFromFifo(TX_TP_QUEUE_ID, 
-                     exchangeMsgInfo.dataLen, 
-                     o_pucDataBuf, 
-                     &xRealReadLen, 
-                     &eStatus);
-    if(ERRO_NONE != eStatus || exchangeMsgInfo.dataLen != xRealReadLen)
-    {
-        return FALSE;
-    }
-
-    *o_pxTxCanID = exchangeMsgInfo.msgID;
-    *o_pucTxDataLen = exchangeMsgInfo.dataLen;
-
-    //4. 注册应用层回调（当帧传输完成后会被调用）
-    TP_RegisterTransmittedAFrmaeMsgCallBack(exchangeMsgInfo.pfCallBack);
-
-    return TRUE;
 }
 
 /**
@@ -1032,17 +917,6 @@ static tN_Result LINTP_DoReceiveCF(tLINTpMsg * m_stMsgInfo, tLINTpWorkStatus *m_
 }
 
 /**
- * @brief 单帧发送成功后的回调
- *
- * 通知上层消息发送成功，并回到 IDLE 状态。
- */
-static void LINTP_DoTransmitSFCallBack(void)
-{
-    TP_DoTransmittedAFrameMsgCallBack(TX_MSG_SUCCESSFUL);
-    SetCurLINTpSatus(LINTP_IDLE);
-}
-
-/**
  * @brief 发送单帧 (LINTP_TX_SF)
  *
  * 组装一个 LIN 单帧（PCI + 数据），通过底层驱动发出，
@@ -1105,19 +979,6 @@ static tN_Result LINTP_DoTransmitSF(tLINTpMsg * m_stMsgInfo, tLINTpWorkStatus *m
 }
 
 /**
- * @brief 首帧发送成功后的回调
- *
- * 更新已发送数据长度，启动流控等待定时器 N_Cs，递增 SN，进入 CF 发送状态。
- */
-static void LINTP_DoTransmitFFCallBack(void)
-{
-    AddTxDataLen(FF_DATA_MIN_LEN - 2);
-    TXFrame_SetTxMsgWaitTime(g_stUdsLINNetLayerCfgInfo.xNCs);
-    AddTxSN();
-    SetCurLINTpSatus(LINTP_TX_CF);
-}
-
-/**
  * @brief 发送首帧 (LINTP_TX_FF)
  *
  * 组装一个 LIN 首帧（PCI + 总长度 + 第一段数据），启动发送并注册回调。
@@ -1167,30 +1028,6 @@ static tN_Result LINTP_DoTransmitFF(tLINTpMsg * m_stMsgInfo, tLINTpWorkStatus *m
     *m_peNextStatus = LINTP_WAITTING_TX;
     
     return N_OK;
-}
-
-/**
- * @brief 连续帧发送成功后的回调
- *
- * 根据发送进度决定下一步：
- * - 若全部发送完毕，则通知上层并回到 IDLE。
- * - 否则启动 STmin 间隔定时器、流控超时 N_Cs 并递增 SN，继续发送下一帧。
- */
-static void LINTP_DoTransmitCFCallBack(void)
-{
-    //1. 检查是否所有数据已发送完成
-    if(TRUE == IsTxAll())
-    {
-        TP_DoTransmittedAFrameMsgCallBack(TX_MSG_SUCCESSFUL);
-        SetCurLINTpSatus(LINTP_IDLE);
-        return;
-    }
-
-    //2. 未完成：设置帧最小间隔 STmin，重启等待超时，递增序列号
-    SetTxSTmin();
-    TXFrame_SetTxMsgWaitTime(g_stUdsLINNetLayerCfgInfo.xNCs);
-    AddTxSN();
-    SetCurLINTpSatus(LINTP_TX_CF);
 }
 
 /**
@@ -1348,6 +1185,132 @@ static uint8_t LINTP_SetFrameType(const tNetWorkFrameType i_eFrameType,
     return FALSE;
 }
 
+
+/**
+ * @brief 将接收到的一帧数据复制到接收 FIFO 中
+ *
+ * 完成一次从底层收到的单帧或分段帧数据，封装为 tUDSAndTPExchangeMsgInfo 并写入
+ * RX_TP_QUEUE_ID 对应的 FIFO，供上层诊断服务读取。
+ *
+ * @param i_xRxCanID  接收报文 ID（LIN 帧中的标识符）
+ * @param i_xRxDataLen 接收到的有效数据长度
+ * @param i_pucDataBuf 指向接收数据缓冲区的指针
+ * @return TRUE 写入成功，FALSE 写入失败（FIFO 空间不足或操作出错）
+ */
+static uint8_t LINTP_CopyAFrameDataInRxFifo(const tUdsId i_xRxCanID, 
+                                          const tLen i_xRxDataLen,
+                                          const uint8_t *i_pucDataBuf)
+{
+    tErrorCode eStatus;
+    tLen xCanWriteLen = 0u;
+    tUDSAndTPExchangeMsgInfo exchangeMsgInfo;
+
+    ASSERT(NULL_PTR == i_pucDataBuf);
+
+    if(0u == i_xRxDataLen)
+    {
+        return FALSE;
+    }
+
+    //1. 检查 FIFO 中可用的写入长度（需容纳消息头 + 数据）
+    GetCanWriteLen(RX_TP_QUEUE_ID, &xCanWriteLen, &eStatus);
+    if((ERRO_NONE != eStatus) || (xCanWriteLen < (i_xRxDataLen + sizeof(tUDSAndTPExchangeMsgInfo))))
+    {
+        return FALSE;
+    }
+
+    exchangeMsgInfo.msgID = i_xRxCanID;
+    exchangeMsgInfo.dataLen = i_xRxDataLen;
+    exchangeMsgInfo.pfCallBack = NULL_PTR;
+
+    //2. 写入消息头（ID + 长度 + 回调指针）
+    WriteDataInFifo(RX_TP_QUEUE_ID, (uint8_t *)&exchangeMsgInfo, sizeof(tUDSAndTPExchangeMsgInfo), &eStatus);
+    if(ERRO_NONE != eStatus)
+    {
+        return FALSE;
+    }
+
+    //3. 写入消息数据
+    WriteDataInFifo(RX_TP_QUEUE_ID, (uint8_t *)i_pucDataBuf, i_xRxDataLen, &eStatus);
+    if(ERRO_NONE != eStatus)
+    {
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+/**
+ * @brief 从发送 FIFO 复制一帧待发送数据到本地缓冲区
+ *
+ * 从 TX_TP_QUEUE_ID FIFO 中读取一条完整的诊断消息（由上层写入），并解析出
+ * CAN/LIN ID、数据长度、实际数据和发送完成回调，供 TP 状态机分段发送使用。
+ *
+ * @param o_pxTxCanID  输出参数，发送报文 ID
+ * @param o_pucTxDataLen 输出参数，待发送的应用数据长度
+ * @param o_pucDataBuf 输出参数，应用数据缓冲区（调用者保证至少有 MAX_CF_DATA_LEN 空间）
+ * @return TRUE 读取成功，FALSE 读取失败（FIFO 空或操作出错）
+ */
+static uint8_t LINTP_CopyAFrameFromFifoToBuf(tUdsId *o_pxTxCanID, 
+                                           uint8_t *o_pucTxDataLen,
+                                           uint8_t *o_pucDataBuf)
+{
+    tErrorCode eStatus;
+    tLen xRealReadLen = 0u;
+    tUDSAndTPExchangeMsgInfo exchangeMsgInfo;
+
+    ASSERT(NULL_PTR == o_pxTxCanID);
+    ASSERT(NULL_PTR == o_pucTxDataLen);
+    ASSERT(NULL_PTR == o_pucDataBuf);
+
+    //1. 检查可读取的数据长度（至少需要读取一个消息头）
+    GetCanReadLen(TX_TP_QUEUE_ID, &xRealReadLen, &eStatus);
+    if((ERRO_NONE != eStatus) || (0u == xRealReadLen) || (xRealReadLen < sizeof(tUDSAndTPExchangeMsgInfo)))
+    {
+        return FALSE;
+    }
+
+    //2. 读取消息头
+    ReadDataFromFifo(TX_TP_QUEUE_ID, 
+                     sizeof(tUDSAndTPExchangeMsgInfo), 
+                     (uint8_t *)&exchangeMsgInfo, 
+                     &xRealReadLen, 
+                     &eStatus);
+    if(ERRO_NONE != eStatus || sizeof(tUDSAndTPExchangeMsgInfo) != xRealReadLen)
+    {
+        return FALSE;
+    }
+
+    //3. 读取实际数据
+    ReadDataFromFifo(TX_TP_QUEUE_ID, 
+                     exchangeMsgInfo.dataLen, 
+                     o_pucDataBuf, 
+                     &xRealReadLen, 
+                     &eStatus);
+    if(ERRO_NONE != eStatus || exchangeMsgInfo.dataLen != xRealReadLen)
+    {
+        return FALSE;
+    }
+
+    *o_pxTxCanID = exchangeMsgInfo.msgID;
+    *o_pucTxDataLen = exchangeMsgInfo.dataLen;
+
+    //4. 注册应用层回调（当帧传输完成后会被调用）
+    TP_RegisterTransmittedAFrmaeMsgCallBack(exchangeMsgInfo.pfCallBack);
+
+    return TRUE;
+}
+
+/**
+ * @brief 设置发送消息状态
+ *
+ * @param i_eTxMsgStatus 新的发送状态
+ */
+static void LINTP_SetTxMsgStatus(const tLINTPTxMsgStatus i_eTxMsgStatus)
+{
+    gs_eLINTPTxMsStatus = i_eTxMsgStatus;
+}
+
 /**
  * @brief 底层发送完成的中断回调
  *
@@ -1359,13 +1322,51 @@ static void LINTP_TxMsgSuccessfulCallBack(void)
 }
 
 /**
- * @brief 设置发送消息状态
+ * @brief 单帧发送成功后的回调
  *
- * @param i_eTxMsgStatus 新的发送状态
+ * 通知上层消息发送成功，并回到 IDLE 状态。
  */
-static void LINTP_SetTxMsgStatus(const tLINTPTxMsgStatus i_eTxMsgStatus)
+static void LINTP_DoTransmitSFCallBack(void)
 {
-    gs_eLINTPTxMsStatus = i_eTxMsgStatus;
+    TP_DoTransmittedAFrameMsgCallBack(TX_MSG_SUCCESSFUL);
+    SetCurLINTpSatus(LINTP_IDLE);
+}
+
+/**
+ * @brief 首帧发送成功后的回调
+ *
+ * 更新已发送数据长度，启动流控等待定时器 N_Cs，递增 SN，进入 CF 发送状态。
+ */
+static void LINTP_DoTransmitFFCallBack(void)
+{
+    AddTxDataLen(FF_DATA_MIN_LEN - 2);
+    TXFrame_SetTxMsgWaitTime(g_stUdsLINNetLayerCfgInfo.xNCs);
+    AddTxSN();
+    SetCurLINTpSatus(LINTP_TX_CF);
+}
+
+/**
+ * @brief 连续帧发送成功后的回调
+ *
+ * 根据发送进度决定下一步：
+ * - 若全部发送完毕，则通知上层并回到 IDLE。
+ * - 否则启动 STmin 间隔定时器、流控超时 N_Cs 并递增 SN，继续发送下一帧。
+ */
+static void LINTP_DoTransmitCFCallBack(void)
+{
+    //1. 检查是否所有数据已发送完成
+    if(TRUE == IsTxAll())
+    {
+        TP_DoTransmittedAFrameMsgCallBack(TX_MSG_SUCCESSFUL);
+        SetCurLINTpSatus(LINTP_IDLE);
+        return;
+    }
+
+    //2. 未完成：设置帧最小间隔 STmin，重启等待超时，递增序列号
+    SetTxSTmin();
+    TXFrame_SetTxMsgWaitTime(g_stUdsLINNetLayerCfgInfo.xNCs);
+    AddTxSN();
+    SetCurLINTpSatus(LINTP_TX_CF);
 }
 
 /**
