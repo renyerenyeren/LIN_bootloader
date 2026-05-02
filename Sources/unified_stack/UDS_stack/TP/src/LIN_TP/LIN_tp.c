@@ -301,7 +301,7 @@ do{                                                   \
 //===========================================================================
 /** @brief 设置接收等待帧超时 */
 #define SetRxWaitFrameTime(xWaitTimeout)                                  \
-do{ \
+do{                                                                       \
     gs_stLINTPRxDataInfo.xMaxWatiTimeout = LINTpTimeToCount(xWaitTimeout);\
     gs_LINTPTxMsgMaxWaitTime = gs_stLINTPRxDataInfo.xMaxWatiTimeout;      \
 }while(0u)
@@ -316,7 +316,7 @@ do{ \
 
 /** @brief 设置发送等待帧超时 */
 #define SetTxWaitFrameTime(xWaitTime)                                     \
-do{ \
+do{                                                                       \
     gs_stLINTPTxDataInfo.xMaxWatiTimeout = LINTpTimeToCount(xWaitTime);   \
     gs_LINTPTxMsgMaxWaitTime = gs_stLINTPTxDataInfo.xMaxWatiTimeout;      \
 }while(0u)
@@ -1252,8 +1252,8 @@ static uint8_t LINTP_CopyAFrameDataInRxFifo(const tUdsId i_xRxCanID,
  * @return TRUE 读取成功，FALSE 读取失败（FIFO 空或操作出错）
  */
 static uint8_t LINTP_CopyAFrameFromFifoToBuf(tUdsId *o_pxTxCanID, 
-                                           uint8_t *o_pucTxDataLen,
-                                           uint8_t *o_pucDataBuf)
+                                             uint8_t *o_pucTxDataLen,
+                                             uint8_t *o_pucDataBuf)
 {
     tErrorCode eStatus;
     tLen xRealReadLen = 0u;
