@@ -115,8 +115,8 @@ void TP_SystemTickCtl(void)
  * @note 调用前需确保缓冲区足够容纳数据。
  */
 bool TP_ReadAFrameDataFromTP(uint32_t *o_pRxMsgID,
-                                uint32_t *o_pxRxDataLen,
-                                uint8_t  *o_pDataBuf)
+                             uint32_t *o_pxRxDataLen,
+                             uint8_t  *o_pDataBuf)
 {
     //1. 定义局部变量
     tErrorCode eStatus;
@@ -186,10 +186,9 @@ bool TP_ReadAFrameDataFromTP(uint32_t *o_pRxMsgID,
  * @note 仅接受配置的传输ID。
  */
 bool TP_WriteAFrameDataInTP(const uint32_t i_TxMsgID,
-                               const tpfUDSTxMsgCallBack 
-                               i_pfUDSTxMsgCallBack,
-                               const uint32_t i_xTxDataLen,
-                               const uint8_t *i_pDataBuf)
+                            const tpfUDSTxMsgCallBack i_pfUDSTxMsgCallBack,
+                            const uint32_t i_xTxDataLen,
+                            const uint8_t *i_pDataBuf)
 {
     //1. 定义局部变量
     tErrorCode eStatus;
