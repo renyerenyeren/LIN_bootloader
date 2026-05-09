@@ -960,6 +960,52 @@ static bool UDS_IsWriteFingerprintRight(const tUdsAppMsgInfo *m_pstPDUMsg)
 }
 
 /**
+ * @brief 判断下载数据地址是否有效
+ * @param[in] i_dataAddr 数据地址
+ * @param[in] i_dataLen 数据长度
+ * @return true-地址有效，false-地址无效
+ */
+static bool UDS_IsDownloadDataAddrValid(const uint32_t i_dataAddr, 
+                                        const uint32_t i_dataLen)
+{
+    bool res = false;
+    tAPPType requestAPPType = APP_INVLID_TYPE;
+
+    //1. 检查是否为Flash驱动数据
+    if(true == Flash_IsFlashDriverData(i_dataAddr, i_dataLen))
+    {
+        res = true;
+    }
+    else
+    {
+        //2. 检查APP A区域
+        requestAPPType = APP_A_TYPE;
+        res = Flash_IsValidAddr(APP_A_TYPE, i_dataAddr, i_dataLen);
+#ifdef EN_SUPPORT_APP_B
+        //3. 检查APP B区域
+        if(true != res)
+        {
+            requestAPPType = APP_B_TYPE;
+            res = Flash_IsValidAddr(APP_B_TYPE, i_dataAddr, i_dataLen);
+        }
+#endif
+        //4. 检查区域是否已擦除
+        if(true == res)
+        {
+            res = Flash_IsAPPTypeErased(requestAPPType);
+            if(true != res)
+            {
+                FLS_DebugPrintf("%s: APP Type(%d) is not erased!\n", 
+                                __func__, requestAPPType);
+            }
+        }
+    }
+	
+    return res;
+}
+
+
+/**
  * @brief 执行校验和检查
  * @param[in] i_TxStatus 发送状态
  */
