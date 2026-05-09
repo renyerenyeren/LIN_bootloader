@@ -294,6 +294,7 @@ static uint8_t LINTP_TxMsg(const tUdsId i_xTxId,
     tLen xCanWriteDataLen = 0u;
     tErrorCode eStatus;
     uint8_t aMsgBuf[8] = {0};
+    fsl_memset(aMsgBuf, 0xFFu, sizeof(aMsgBuf));  // 全部填 0xFF
     tTPTxMsgHeader TxMsgInfo;
     const uint32_t msgInfoLen = sizeof(tTPTxMsgHeader) + sizeof(aMsgBuf);
 
