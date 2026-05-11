@@ -42,10 +42,7 @@
   // 2. Initialize GPIO pins
   PINS_DRV_Init(NUM_OF_CONFIGURED_PINS, g_pin_mux_InitConfigArr);
 
-  // 3. Initialize CRC controller
-  CRC_HAL_Init();
-
-  // 4. Initialize Flash controller
+  // 3. Initialize Flash controller
   InitFlash();
  }
 
