@@ -303,6 +303,29 @@ Module "lin1"      (component lin)
    - lin1_LIN_DRV_AutoBaudCapture -Captures baudrate automatically when enable autobaud feature. This function should only be 
                 used in Slave.
 
+Module "lpit1"     (component lpit)
+   - lpit1_LPIT_DRV_GetDefaultConfig -Gets default LPIT module configuration structure
+   - lpit1_LPIT_DRV_GetDefaultChanConfig -Gets default timer channel configuration structure
+   - lpit1_LPIT_DRV_Init -Initializes the LPIT module.
+   - lpit1_LPIT_DRV_Deinit -De-initializes LPIT module.
+   - lpit1_LPIT_DRV_InitChannel -Initializes the LPIT channel.
+   - lpit1_LPIT_DRV_StartTimerChannels -Starts the timer channel counting.
+   - lpit1_LPIT_DRV_StopTimerChannels -Stops the timer channel counting.
+   - lpit1_LPIT_DRV_SetTimerPeriodByUs -Sets the timer channel period in microseconds.
+   - lpit1_LPIT_DRV_SetTimerPeriodInDual16ModeByUs -Sets the timer channel period in microseconds when the timer channel mode 
+                is dual 16 bit periodic counter.
+   - lpit1_LPIT_DRV_GetTimerPeriodByUs -Gets the timer channel period in microseconds.
+   - lpit1_LPIT_DRV_GetCurrentTimerUs -Gets the current timer channel counting value in microseconds.
+   - lpit1_LPIT_DRV_SetTimerPeriodByCount -Sets the timer channel period in count unit.
+   - lpit1_LPIT_DRV_SetTimerPeriodInDual16ModeByCount -Sets the timer channel period in count when the timer channel mode is 
+                dual 16 bit periodic counter.
+   - lpit1_LPIT_DRV_GetTimerPeriodByCount -Gets the current timer channel period in count unit.
+   - lpit1_LPIT_DRV_GetCurrentTimerCount -Gets the current timer channel counting value in count.
+   - lpit1_LPIT_DRV_EnableTimerChannelInterrupt -Enables the interrupt generation of timer channel.
+   - lpit1_LPIT_DRV_DisableTimerChannelInterrupt -Disables the interrupt generation of timer channel.
+   - lpit1_LPIT_DRV_GetInterruptFlagTimerChannels -Gets the current interrupt flag of timer channels.
+   - lpit1_LPIT_DRV_ClearInterruptFlagTimerChannels -Clears the interrupt flag of timer channels.
+
 Module "Cpu"       (component S32K144_100)
    - Cpu_SystemInit -This function disables the watchdog, enables FPU and the power mode protection. SystemInit is called from 
                 startup_device file.

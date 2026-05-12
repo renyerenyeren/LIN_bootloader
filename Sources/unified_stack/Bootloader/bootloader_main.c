@@ -7,6 +7,7 @@
 
 //******************************** Includes *********************************//
 #include "bootloader_main.h"
+#include "bootloader_debug.h"
 #include "CRC_HAL.h"
 #include "watchdog_hal.h"
 #include "timer_hal.h"
@@ -120,7 +121,7 @@ void BOOTLOADER_MAIN(void)
         if(250u == timerCnt1Ms)
         {
             timerCnt1Ms = 0u;
-            Debug_ToggleDebugIO();
+            ToggleDebugIO();
         }
 #endif
     }

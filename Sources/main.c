@@ -26,8 +26,9 @@
 /* Including necessary module. Cpu.h contains other modules needed for compiling.*/
 #include "Cpu.h"
 
+#include "bootloader_main.h"
 #include "bsp.h"
-#include "bootloader_debug.h"
+#include "lin_if.h"
 
   volatile int exit_code = 0;
 
@@ -49,14 +50,16 @@ int main(void)
   #endif
   /*** End of Processor Expert internal initialization.                    ***/
 
-    BSP_init();
-    BOOTLOADER_DEBUG_Init();
+    BOOTLOADER_MAIN_Init(&BSP_init, &LINBUSAbortTxMsg);
+
+    APP_DebugPrintf("Welcome enter LIN bootloader based on S32K144!\n");
 
   /* Write your code here */
   /* For example: for(;;) { } */
     for(;;)
     {
-      
+      BOOTLOADER_MAIN();
+      LINIF_PeriodicTask();
 
     }
 
