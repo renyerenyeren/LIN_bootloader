@@ -140,5 +140,19 @@
       <EmptySection_DummyValue />
     </Events>
   </Bean>
+  <Bean name="watchdog1" type="wdog">
+    <Enabled v="Y" />
+    <Properties>
+      <Component_name v="watchdog1" />
+      <Device v="WDOG" />
+      <Component_version v="S32_SDK" />
+    </Properties>
+    <Methods>
+      <EmptySection_DummyValue />
+    </Methods>
+    <Events>
+      <EmptySection_DummyValue />
+    </Events>
+  </Bean>
 </PE_PROJECT_SETTINGS_DOCUMENTATION>
 

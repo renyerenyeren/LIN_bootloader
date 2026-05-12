@@ -26,25 +26,12 @@
 /* Including necessary module. Cpu.h contains other modules needed for compiling.*/
 #include "Cpu.h"
 
+#include "bsp.h"
 #include "bootloader_debug.h"
-#include "crc_hal.h"
-#include "flash_hal.h"
 
   volatile int exit_code = 0;
 
 /* User includes (#include below this line is not maintained by Processor Expert) */
- void BSP_init()
- {
-  // 1. Initialize system clock
-  CLOCK_SYS_Init(g_clockManConfigsArr, CLOCK_MANAGER_CONFIG_CNT, g_clockManCallbacksArr, CLOCK_MANAGER_CALLBACK_CNT);
-  CLOCK_SYS_UpdateConfiguration(0U, CLOCK_MANAGER_POLICY_AGREEMENT);
-
-  // 2. Initialize GPIO pins
-  PINS_DRV_Init(NUM_OF_CONFIGURED_PINS, g_pin_mux_InitConfigArr);
-
-  // 3. Initialize Flash controller
-  InitFlash();
- }
 
 /*! 
   \brief The main function for the project.

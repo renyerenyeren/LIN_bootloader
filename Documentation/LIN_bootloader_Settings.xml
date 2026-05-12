@@ -154,5 +154,19 @@
       <EmptySection_DummyValue />
     </Events>
   </Bean>
+  <Bean name="lin1" type="lin">
+    <Enabled v="Y" />
+    <Properties>
+      <Component_name v="lin1" />
+      <Device v="LPUART2" />
+      <Component_version v="S32_SDK" />
+    </Properties>
+    <Methods>
+      <EmptySection_DummyValue />
+    </Methods>
+    <Events>
+      <EmptySection_DummyValue />
+    </Events>
+  </Bean>
 </PE_PROJECT_SETTINGS_DOCUMENTATION>
 

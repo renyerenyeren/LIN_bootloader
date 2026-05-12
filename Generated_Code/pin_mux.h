@@ -7,7 +7,7 @@
 **     Version     : Component 1.2.0, Driver 1.4, CPU db: 3.00.000
 **     Repository  : SDK_S32K1xx_15
 **     Compiler    : GNU C Compiler
-**     Date/Time   : 2026-04-19, 00:15, # CodeGen: 0
+**     Date/Time   : 2026-05-12, 15:49, # CodeGen: 7
 **     Abstract    :
 **
 **     Settings    :
@@ -488,9 +488,9 @@
 **                LPUART2                                  : 
 **                  Clear to Send                          : <Automatic>
 **                  Request to Send                        : <Automatic>
-**                  Receive Data                           : <Automatic>
-**                  Transmit Data                          : <Automatic>
-**                  Direction                              : <Automatic>
+**                  Receive Data                           : PTD6
+**                  Transmit Data                          : PTD7
+**                  Direction                              : Output
 **              Peripheral Type MCM                        : 
 **                Custom name                              : MCM
 **              Peripheral Type MPU                        : 
@@ -864,12 +864,12 @@
 **                Custom name, Signal name                 : PTD6
 **                Interrupt Status Field                   : <Automatic>
 **                Interrupt Configuration Field            : <Automatic>
-**                Pin Mux Field                            : <Automatic>
+**                Pin Mux Field                            : Alternative 2
 **                Lock Field                               : <Automatic>
 **                Pull Enable Field                        : <Automatic>
 **                Pull Select Field                        : <Automatic>
 **                Initial Value Field                      : <Automatic>
-**                Digital Filter Field                     : <Automatic>
+**                Digital Filter Field                     : Disabled
 **              Pin 33: PTD5                               : 
 **                Custom name, Signal name                 : PTD5
 **                Interrupt Status Field                   : <Automatic>
@@ -1583,7 +1583,7 @@
 
 
 /*! @brief User number of configured pins */
-#define NUM_OF_CONFIGURED_PINS 3
+#define NUM_OF_CONFIGURED_PINS 5
 
 /*! @brief User configuration structure */
 extern pin_settings_config_t g_pin_mux_InitConfigArr[NUM_OF_CONFIGURED_PINS];
