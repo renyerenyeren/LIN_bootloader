@@ -55,7 +55,7 @@ typedef struct
  * @brief Flash 驱动自身存储区域配置
  */
 const BlockInfo_t gs_astFlashDriverBlock[] = {
-    {0x1FFF8010u, 0x1FFF8810u},
+    {0x1FFF8000u, 0x1FFF8800u},
 };
 
 /**

@@ -14959,7 +14959,7 @@
         <ItemSymbol>ProjectComponentsCountChanged</ItemSymbol>
         <ReadOnly>false</ReadOnly>
         <UserReadOnly>false</UserReadOnly>
-        <Value>1</Value>
+        <Value>2</Value>
       </ItemState>
       <ItemState>
         <ItemSymbol>ModuleName_ADC</ItemSymbol>
@@ -17820,7 +17820,7 @@
         <ItemSymbol>ListPID0</ItemSymbol>
         <ReadOnly>true</ReadOnly>
         <ListItemCount>0</ListItemCount>
-        <UserReadOnly>false</UserReadOnly>
+        <UserReadOnly>true</UserReadOnly>
         <Expanded>false</Expanded>
       </ItemState>
       <ItemState>
@@ -18209,7 +18209,7 @@
         <ReadOnly>false</ReadOnly>
         <ListItemCount>1</ListItemCount>
         <UserReadOnly>false</UserReadOnly>
-        <Expanded>false</Expanded>
+        <Expanded>true</Expanded>
         <ItemsTypeState>Beans\lpit\Items\S32K144_SDK01\lpit_Configuration.item</ItemsTypeState>
       </ItemState>
       <ItemState>

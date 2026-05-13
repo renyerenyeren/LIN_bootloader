@@ -32,7 +32,7 @@
 ENTRY(Reset_Handler)
 
 HEAP_SIZE  = DEFINED(__heap_size__)  ? __heap_size__  : 0x00000400;
-STACK_SIZE = DEFINED(__stack_size__) ? __stack_size__ : 0x00000400;
+STACK_SIZE = DEFINED(__stack_size__) ? __stack_size__ : 0x00000800;
 
 /* If symbol __flash_vector_table__=1 is defined at link time
  * the interrupt vector will not be copied to RAM.
@@ -41,19 +41,26 @@ STACK_SIZE = DEFINED(__stack_size__) ? __stack_size__ : 0x00000400;
  */
 M_VECTOR_RAM_SIZE = DEFINED(__flash_vector_table__) ? 0x0 : 0x0400;
 
+APPFLASH_FLAG_LEN 	= 0x00000018;
+FLASH_API_LEN 		= 0x00000800;
+APPUP_BOOT_FLAG_LEN = 0x00000010;
+
 /* Specify the memory areas */
 MEMORY
 {
   /* Flash */
   m_interrupts          (RX)  : ORIGIN = 0x00000000, LENGTH = 0x00000400
   m_flash_config        (RX)  : ORIGIN = 0x00000400, LENGTH = 0x00000010
-  m_text                (RX)  : ORIGIN = 0x00000410, LENGTH = 0x0007FBF0
+  m_text                (RX)  : ORIGIN = 0x00000410, LENGTH = 0x00014000 - 0x00000410
+  m_appflash_flag       (RX)  : ORIGIN = 0x00014000, LENGTH = 0x00000018
 
   /* SRAM_L */
-  m_data                (RW)  : ORIGIN = 0x1FFF8000, LENGTH = 0x00008000
+  m_flash_api           (RW)  : ORIGIN = 0x1FFF8000, LENGTH = 0x00000800
+  m_data                (RW)  : ORIGIN = 0x1FFF8800, LENGTH = 0x00007800
 
   /* SRAM_U */
-  m_data_2              (RW)  : ORIGIN = 0x20000000, LENGTH = 0x00007000
+  m_data_2              (RW)  : ORIGIN = 0x20000000, LENGTH = 0x00007000 - 0x10
+  appup_boot_flag		    (RW)  : ORIGIN = 0x20006FF0, LENGTH = 0x00000010
 }
 
 /* Define output sections */
@@ -101,6 +108,22 @@ SECTIONS
 
   __etext = .;    /* Define a global symbol at end of code. */
   __DATA_ROM = .; /* Symbol is used by startup for data initialization. */
+
+    .appflash_flag : 
+  {
+  	__APP_FLASH_INFO_ADDR = .;
+  	*(.appflash_flag);
+  	. += APPFLASH_FLAG_LEN;
+  } > m_appflash_flag
+ 
+  .flash_api_ram :
+  {
+    . = ALIGN(4);
+    __RAM_START = .;
+  	__FLASH_DRIVER_START_ADDR = .;
+  	. += FLASH_API_LEN;
+  	__FLASH_DRIVER_END_ADDR = .;
+  } > m_flash_api
 
   .interrupts_ram :
   {
@@ -204,5 +227,14 @@ SECTIONS
   .ARM.attributes 0 : { *(.ARM.attributes) }
 
   ASSERT(__StackLimit >= __HeapLimit, "region m_data_2 overflowed with stack and heap")
+
+  .flag :
+  {
+    *(.flag_ram);
+  	__APP_UPDATE_ADDR = .;
+  	. += 0x01;
+  	__BOOTLOADER_REQUEST_ADDR = .;
+  	. += APPUP_BOOT_FLAG_LEN - 0x01;
+  } > appup_boot_flag
 }
 
