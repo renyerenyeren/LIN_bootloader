@@ -34,7 +34,7 @@
 #define EN_DEBUG_FLS_MODULE   /* Flash 模块调试 */
 //#define EN_UDS_DEBUG          /* UDS 调试 */
 //#define EN_TP_DEBUG           /* 传输协议调试 */
-//#define EN_APP_DEBUG          /* 应用层调试 */
+#define EN_APP_DEBUG          /* 应用层调试 */
 
 /* 是否使用 CRC */
 //#define DebugBootloader_NOTCRC
@@ -87,8 +87,8 @@
 
 
 /*********** CRC 配置 ***********/
-#define EN_CRC_HARDWARE    /* 硬件 CRC */
-//#define EN_CRC_SOFTWARE      /* 软件 CRC */
+// #define EN_CRC_HARDWARE    /* 硬件 CRC */
+#define EN_CRC_SOFTWARE      /* 软件 CRC */
 
 /* Flash 地址是否连续（否）*/
 #define FALSH_ADDRESS_CONTINUE (FALSE)

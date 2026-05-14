@@ -28,9 +28,9 @@
 //---------------------------------------------------------------------------//
 //******************************** 函数声明   *********************************//
 #ifdef EN_CRC_SOFTWARE
-static void UpadataSoftwareCrc16(const uint8 *i_pDataBuf, 
-                                 const uint32 i_dataLen, 
-                                       uint32 *m_pCurCrc);
+static void UpadataSoftwareCrc16(const uint8_t *i_pDataBuf, 
+                                 const uint32_t i_dataLen, 
+                                       uint32_t *m_pCurCrc);
 #endif
 
 #ifdef EN_CRC_HARDWARE
@@ -52,7 +52,7 @@ static void UpadataHardwareCrc16(const uint8_t *i_pucDataBuf,
  *          - 输出反转: true
  *          - 异或输出: 0xFFFF
  */
-static const uint16 g_dnpCrcTable[256u] = {
+static const uint16_t g_dnpCrcTable[256u] = {
 0x0000, 0x365e, 0x6cbc, 0x5ae2, 0xd978, 0xef26, 0xb5c4, 0x839a,
 0xff89, 0xc9d7, 0x9335, 0xa56b, 0x26f1, 0x10af, 0x4a4d, 0x7c13,
 0xb26b, 0x8435, 0xded7, 0xe889, 0x6b13, 0x5d4d, 0x07af, 0x31f1,
@@ -178,8 +178,8 @@ void CRC_HAL_EndCrc(uint32_t *m_pCurCrc)
     if (NULL_PTR != m_pCurCrc)
     {
         // 2.1 取反并截取低16位
-        uint32 crc = *m_pCurCrc;
-        *m_pCurCrc = (uint32)((~crc) & 0xFFFFu);
+        uint32_t crc = *m_pCurCrc;
+        *m_pCurCrc = (uint32_t)((~crc) & 0xFFFFu);
     }
 #else
     #error "Non CRC module enabled!"
@@ -220,13 +220,13 @@ void CRC_HAL_CalculateCRCOnce(const uint8_t *i_pucDataBuf,
  * @param i_dataLen 数据长度
  * @param m_pCurCrc CRC值指针
  */
-static void UpadataSoftwareCrc16(const uint8 *i_pDataBuf, 
-                                 const uint32 i_dataLen, 
-                                       uint32 *m_pCurCrc)
+static void UpadataSoftwareCrc16(const uint8_t *i_pDataBuf, 
+                                 const uint32_t i_dataLen, 
+                                       uint32_t *m_pCurCrc)
 {
     // 1. 初始化CRC值
-    uint16 crc = (uint16)*m_pCurCrc;
-    uint32 index;
+    uint16_t crc = (uint16_t)*m_pCurCrc;
+    uint32_t index;
 
     // 2. 查表法计算CRC
     for (index = 0u; index < i_dataLen; index++)

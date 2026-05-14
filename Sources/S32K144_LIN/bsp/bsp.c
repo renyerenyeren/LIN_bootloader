@@ -66,9 +66,32 @@
     //4.4 使能 LPUART2 接收/发送中断（LIN 底层串口）
     INT_SYS_EnableIRQ(LPUART2_RxTx_IRQn);
 
+    
+    //6. 初始化 Flash 控制器（供后续 UDS 下载/擦除使用）
+    InitFlash();
+
     //5. 使能全局中断
     INT_SYS_EnableIRQGlobal();
 
-    //6. 初始化 Flash 控制器（供后续 UDS 下载/擦除使用）
-    InitFlash();
  }
+
+ void HardFault_Handler(void)
+{
+    // 死循环在这里，你就能看到真的是 HardFault
+    while(1);
+}
+
+void BusFault_Handler(void)
+{
+    while(1);
+}
+
+void UsageFault_Handler(void)
+{
+    while(1);
+}
+
+void MemManage_Handler(void)
+{
+    while(1);
+}

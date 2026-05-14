@@ -52,7 +52,7 @@ MEMORY
   m_interrupts          (RX)  : ORIGIN = 0x00000000, LENGTH = 0x00000400
   m_flash_config        (RX)  : ORIGIN = 0x00000400, LENGTH = 0x00000010
   m_text                (RX)  : ORIGIN = 0x00000410, LENGTH = 0x00014000 - 0x00000410
-  m_appflash_flag       (RX)  : ORIGIN = 0x00014000, LENGTH = 0x00000018
+  m_appflash_flag       (RX)  : ORIGIN = 0x00014000, LENGTH = 0x00000024
 
   /* SRAM_L */
   m_flash_api           (RW)  : ORIGIN = 0x1FFF8000, LENGTH = 0x00000800

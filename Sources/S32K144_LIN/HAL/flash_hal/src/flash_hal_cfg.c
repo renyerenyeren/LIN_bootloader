@@ -453,7 +453,7 @@ uint32_t FLASH_HAL_GetTotalSectors(const tAPPType i_appType)
             flashLength = pBlockInfo[index].xBlockEndLogicalAddr 
                 - pBlockInfo[index].xBlockStartLogicalAddr;
             sectors += FLASH_HAL_GetFlashLengthToSectors(
-                pBlockInfo[index].xBlockEndLogicalAddr, 
+                pBlockInfo[index].xBlockStartLogicalAddr, 
                 flashLength);
         }
     }
